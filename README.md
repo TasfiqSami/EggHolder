@@ -55,7 +55,7 @@ So even if someone does not know the event beforehand, they can think of it like
 
 ## Downloads
 
-- [GitHub release 2.2.3](https://github.com/TasfiqSami/EggHolder/releases/tag/v2.2.3) — includes `EggHolder.jar`.
+- [GitHub release 2.2.4](https://github.com/TasfiqSami/EggHolder/releases/tag/v2.2.4) — includes `EggHolder.jar`.
 - [Modrinth 2.2.3 jar](https://cdn.modrinth.com/data/jm0TqH0V/versions/MUrL8MbB/EggHolder.jar). The existing Modrinth project is still being reviewed, so its public listing may not appear in search yet.
 
 ### Server Software Compatibility
@@ -97,6 +97,15 @@ Important operator note:
 - startup preparation edits the configured world; with `clear-region-first: true`, blocks inside the schematic bounds are cleared before the map is pasted
 - set `prepare-on-startup: false` to defer preparation until the match starts, and set `clear-region-first: false` to overlay the schematic without clearing its bounds
 - admins can rebuild or inspect the managed map in-game with `/endwar world ...`
+
+## Version 2.2.4
+
+- The dragon egg can no longer be hidden in chests, ender chests, shulker boxes, bundles, item frames, armor stands or allays, picked up by hoppers or mobs, or destroyed by lava, fire and explosions. Controlled by `systems.protect-dragon-egg` (default `true`); only the void can still remove it.
+- An egg dropped on purpose by the holder is now tracked, so it gets the drop countdown and burn timer.
+- If the tracked egg vanishes (void, despawn, destruction) and nobody is carrying one, a fresh egg spawns at center. An egg in an unloaded chunk is no longer treated as lost.
+- An offline holder eliminated by the logout timeout no longer keeps a duplicate egg: the original is removed when they next join.
+- Explosions can no longer break blocks inside the center no-build ring or landed supply drops, and exploded blocks are no longer tracked for bridge collapse.
+- Supply drops open once per click instead of once per hand, the egg-block claim respects cancelled interact events, and bridge collapse skips supply-drop blocks.
 
 ## Version 2.2.3
 
