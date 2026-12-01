@@ -43,13 +43,16 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockExplodeEvent;
 import org.bukkit.event.block.BlockIgniteEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.player.PlayerBucketEmptyEvent;
+import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerBucketFillEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.entity.EntityPickupItemEvent;
 import org.bukkit.event.entity.ItemSpawnEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
@@ -63,6 +66,7 @@ import org.bukkit.event.player.PlayerPortalEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
@@ -107,6 +111,7 @@ public final class EndWarService implements Listener {
     private long nextSupplyDropAtMillis;
     private long nextBridgeCollapseAtMillis;
     private long nextEggBurnWarningAtMillis;
+    private Location trackedEggLastLocation;
     private boolean panicPhaseTriggered;
     private boolean overtimeTriggered;
     private boolean mercylessTriggered;
@@ -832,7 +837,10 @@ public final class EndWarService implements Listener {
             SupplyDrop supplyDrop = landedSupplyDrops.get(BlockKey.of(event.getClickedBlock()));
             if (supplyDrop != null) {
                 event.setCancelled(true);
-                player.openInventory(supplyDrop.inventory());
+                // PlayerInteractEvent fires once per hand; only open the drop for the main hand.
+                if (event.getHand() == EquipmentSlot.HAND) {
+                    player.openInventory(supplyDrop.inventory());
+                }
                 return;
             }
         }
@@ -910,6 +918,49 @@ public final class EndWarService implements Listener {
         }
 
         startTrackingEgg(event.getEntity());
+    }
+
+    /**
+     * A holder dropping the egg fires ItemSpawnEvent while they are still the registered holder, so onItemSpawn
+     * skips it. Track the dropped egg once the holder state has been synced on the next tick.
+     */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onEggDropped(PlayerDropItemEvent event) {
+        Item dropped = event.getItemDrop();
+        if (!isGameRunning() || dropped.getItemStack().getType() != plugin.getPluginConfig().getEggMaterial()) {
+            return;
+        }
+
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (!isGameRunning() || !dropped.isValid()) {
+                return;
+            }
+            if (trackedEgg != null && dropped.getUniqueId().equals(trackedEgg.itemUuid())) {
+                return;
+            }
+            startTrackingEgg(dropped);
+        });
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onEntityExplode(EntityExplodeEvent event) {
+        protectFromExplosion(event.blockList());
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onBlockExplode(BlockExplodeEvent event) {
+        protectFromExplosion(event.blockList());
+    }
+
+    private void protectFromExplosion(List<Block> blocks) {
+        if (!isGameRunning()) {
+            return;
+        }
+        blocks.removeIf(block -> isInsideCenterRing(block.getLocation())
+                || landedSupplyDrops.containsKey(BlockKey.of(block)));
+        for (Block block : blocks) {
+            placedEndBlocks.remove(BlockKey.of(block));
+        }
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -1249,6 +1300,11 @@ public final class EndWarService implements Listener {
                 continue;
             }
 
+            if (landedSupplyDrops.containsKey(blockKey)) {
+                placedEndBlocks.remove(blockKey);
+                continue;
+            }
+
             Block block = endWorld.getBlockAt(blockKey.x(), blockKey.y(), blockKey.z());
             if (block.getType() != Material.AIR) {
                 block.setType(Material.AIR, false);
@@ -1323,10 +1379,10 @@ public final class EndWarService implements Listener {
     private void tickTrackedEgg(long now) {
         Item item = Bukkit.getEntity(trackedEgg.itemUuid()) instanceof Item dropped ? dropped : null;
         if (item == null || !item.isValid()) {
-            trackedEgg = null;
-            nextEggBurnWarningAtMillis = 0L;
+            handleMissingTrackedEgg();
             return;
         }
+        trackedEggLastLocation = item.getLocation().clone();
 
         if (runtimeFeatures.get(Feature.EGG_BURN_TIMER) && now >= trackedEgg.spawnedAtMillis() + eggBurnSeconds * 1000L) {
             item.remove();
@@ -1341,6 +1397,38 @@ public final class EndWarService implements Listener {
             plugin.getMessageManager().broadcastPrefixed("egg-burn-warning", Map.of("%seconds%", Long.toString(remaining)));
             nextEggBurnWarningAtMillis = now + 15_000L;
         }
+    }
+
+    /**
+     * The tracked egg item no longer exists. If its chunk is simply unloaded we keep tracking it; otherwise it
+     * fell into the void, despawned or was destroyed, so a fresh egg is spawned unless somebody is carrying one.
+     */
+    private void handleMissingTrackedEgg() {
+        Location last = trackedEggLastLocation;
+        if (last != null && last.getWorld() != null
+                && !last.getWorld().isChunkLoaded(last.getBlockX() >> 4, last.getBlockZ() >> 4)) {
+            return;
+        }
+
+        trackedEgg = null;
+        trackedEggLastLocation = null;
+        nextEggBurnWarningAtMillis = 0L;
+
+        if (!isGameRunning() || endWorld == null || anyAlivePlayerHasEgg()) {
+            return;
+        }
+
+        spawnCenterEgg();
+        announceChatAndTitle("egg-lost", "egg-lost-title", "egg-lost-subtitle", Map.of());
+    }
+
+    private boolean anyAlivePlayerHasEgg() {
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            if (!plugin.getDeadPlayerService().isDead(player) && plugin.getEggHolderService().hasEgg(player)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void clearExpiredRevengeMarks(long now) {
@@ -1629,6 +1717,7 @@ public final class EndWarService implements Listener {
                 ? now + eggDropCountdownSeconds * 1000L
                 : now;
         this.trackedEgg = new TrackedEgg(item.getUniqueId(), now, pickupLockUntil, EggSource.GROUND);
+        this.trackedEggLastLocation = item.getLocation().clone();
         this.nextEggBurnWarningAtMillis = now + 15_000L;
 
         if (isFeatureEnabled(Feature.EGG_DROP_COUNTDOWN) && eggDropCountdownSeconds > 0) {

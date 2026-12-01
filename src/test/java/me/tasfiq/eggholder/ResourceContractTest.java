@@ -79,6 +79,15 @@ class ResourceContractTest {
         assertNotNull(messages.getString("teleporter-failed"));
     }
 
+    @Test
+    void eggProtectionResourcesAreConfigured() {
+        YamlConfiguration messages = load("messages.yml");
+        for (String key : Set.of("egg-lost", "egg-lost-title", "egg-lost-subtitle", "egg-storage-blocked")) {
+            assertNotNull(messages.getString(key), "Missing message " + key);
+        }
+        assertTrue(load("config.yml").getBoolean("systems.protect-dragon-egg", false));
+    }
+
     private YamlConfiguration load(String name) {
         InputStream stream = getClass().getClassLoader().getResourceAsStream(name);
         assertNotNull(stream, "Missing bundled resource " + name);

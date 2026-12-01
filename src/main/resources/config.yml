@@ -19,6 +19,10 @@ systems:
   # If true, the current EggHolder is removed as soon as they stop carrying the egg.
   remove-holder-when-egg-missing: true
 
+  # Stops the dragon egg being hidden in chests/ender chests/bundles/item frames, picked up by hoppers or mobs,
+  # or destroyed by lava, fire and explosions. Only the void can still remove it.
+  protect-dragon-egg: true
+
 bossbar:
   enabled: true
   color: RED

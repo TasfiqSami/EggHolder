@@ -14,22 +14,30 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.boss.BossBar;
 import org.bukkit.block.Block;
+import org.bukkit.entity.Allay;
+import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.ItemDisplay;
+import org.bukkit.entity.ItemFrame;
 import org.bukkit.entity.Player;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityPickupItemEvent;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.event.inventory.InventoryPickupItemEvent;
+import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerAdvancementDoneEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
@@ -446,7 +454,7 @@ public final class EggHolderService implements Listener {
         }
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onEggBlockInteract(PlayerInteractEvent event) {
         Player player = event.getPlayer();
         if (event.getHand() != org.bukkit.inventory.EquipmentSlot.HAND) {
@@ -481,6 +489,11 @@ public final class EggHolderService implements Listener {
         if (!(event.getWhoClicked() instanceof Player player)) {
             return;
         }
+        if (isEggProtectionEnabled() && movesEggIntoStorage(event, player)) {
+            event.setCancelled(true);
+            plugin.getMessageManager().sendPrefixed(player, "egg-storage-blocked");
+            return;
+        }
         if (!isInventoryEggRelevant(player, event.getCurrentItem(), event.getCursor())) {
             return;
         }
@@ -494,11 +507,119 @@ public final class EggHolderService implements Listener {
             return;
         }
 
+        if (isEggProtectionEnabled() && isEgg(event.getOldCursor())) {
+            Inventory top = event.getView().getTopInventory();
+            if (isForeignInventory(top)) {
+                for (int rawSlot : event.getRawSlots()) {
+                    if (rawSlot < top.getSize()) {
+                        event.setCancelled(true);
+                        plugin.getMessageManager().sendPrefixed(player, "egg-storage-blocked");
+                        return;
+                    }
+                }
+            }
+        }
+
         if (!isInventoryEggRelevant(player, event.getOldCursor(), event.getCursor())) {
             return;
         }
 
         Bukkit.getScheduler().runTask(plugin, () -> syncHolderFromInventory(player));
+    }
+
+    private boolean isEggProtectionEnabled() {
+        return plugin.getConfig().getBoolean("systems.protect-dragon-egg", true);
+    }
+
+    private static boolean isBundle(ItemStack stack) {
+        return stack != null && stack.getType().name().endsWith("BUNDLE");
+    }
+
+    /** True for any open container that is not the player's own inventory/crafting grid. */
+    private static boolean isForeignInventory(Inventory inventory) {
+        if (inventory == null) {
+            return false;
+        }
+        InventoryType type = inventory.getType();
+        return type != InventoryType.CRAFTING && type != InventoryType.CREATIVE && type != InventoryType.PLAYER;
+    }
+
+    private boolean movesEggIntoStorage(InventoryClickEvent event, Player player) {
+        ItemStack current = event.getCurrentItem();
+        ItemStack cursor = event.getCursor();
+
+        // A bundle would swallow the egg and hide it from hasEgg().
+        if ((isEgg(cursor) && isBundle(current)) || (isBundle(cursor) && isEgg(current))) {
+            return true;
+        }
+
+        Inventory top = event.getView().getTopInventory();
+        if (!isForeignInventory(top)) {
+            return false;
+        }
+
+        int rawSlot = event.getRawSlot();
+        boolean clickedTop = rawSlot >= 0 && rawSlot < top.getSize();
+        if (!clickedTop) {
+            // Shift-clicking the egg from the player inventory into the open container.
+            return event.isShiftClick() && isEgg(current);
+        }
+
+        if (isEgg(cursor)) {
+            return true;
+        }
+        ClickType click = event.getClick();
+        if (click == ClickType.NUMBER_KEY) {
+            int button = event.getHotbarButton();
+            if (button >= 0 && isEgg(player.getInventory().getItem(button))) {
+                return true;
+            }
+        }
+        return click == ClickType.SWAP_OFFHAND && isEgg(player.getInventory().getItemInOffHand());
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onEggEntityInteract(PlayerInteractEntityEvent event) {
+        if (!isEggProtectionEnabled()) {
+            return;
+        }
+        Player player = event.getPlayer();
+        if (!isEgg(player.getInventory().getItem(event.getHand()))) {
+            return;
+        }
+        Entity target = event.getRightClicked();
+        if (target instanceof ItemFrame || target instanceof ArmorStand || target instanceof Allay) {
+            event.setCancelled(true);
+            plugin.getMessageManager().sendPrefixed(player, "egg-storage-blocked");
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onHopperEggPickup(InventoryPickupItemEvent event) {
+        if (isEggProtectionEnabled() && isEgg(event.getItem().getItemStack())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onMobEggPickup(EntityPickupItemEvent event) {
+        if (event.getEntity() instanceof Player) {
+            return;
+        }
+        if (isEggProtectionEnabled() && isEgg(event.getItem().getItemStack())) {
+            event.setCancelled(true);
+        }
+    }
+
+    /** Lava, fire, cacti and explosions must not silently destroy the only egg. The void still can. */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onEggItemDamage(EntityDamageEvent event) {
+        if (event.getEntity() instanceof Item item
+                && isEgg(item.getItemStack())
+                && event.getCause() != EntityDamageEvent.DamageCause.VOID
+                && isEggProtectionEnabled()) {
+            event.setCancelled(true);
+        }
     }
 
     @EventHandler
@@ -709,6 +830,9 @@ public final class EggHolderService implements Listener {
 
         if (!eggSpawned) {
             plugin.getLogger().warning("Replacement dragon egg could not be spawned after the EggHolder logout timeout expired.");
+        } else if (config.isHolderLogoutSpawnReplacementEgg()) {
+            // The original egg is still in the offline player's inventory; remove it when they next join.
+            deadPlayerService.markEggForfeited(pendingLogout.uuid());
         }
     }
 

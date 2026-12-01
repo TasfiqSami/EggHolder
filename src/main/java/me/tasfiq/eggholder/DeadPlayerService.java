@@ -2,9 +2,11 @@ package me.tasfiq.eggholder;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
@@ -54,6 +56,8 @@ public final class DeadPlayerService implements Listener {
     private PluginConfig config;
     private final Map<UUID, DeadPlayerState> deadPlayers = new LinkedHashMap<>();
     private final Map<UUID, PendingRevive> pendingRevives = new LinkedHashMap<>();
+    /** Offline holders eliminated by the logout timeout whose original egg was replaced by a new one. */
+    private final Set<UUID> forfeitedEggs = new HashSet<>();
 
     public DeadPlayerService(EggHolderPlugin plugin) {
         this.plugin = plugin;
@@ -161,6 +165,28 @@ public final class DeadPlayerService implements Listener {
         return true;
     }
 
+    /**
+     * Marks the egg an offline player is still carrying as forfeited because a replacement egg was spawned.
+     * It is removed from their inventory the next time they join so the egg cannot be duplicated.
+     */
+    public void markEggForfeited(UUID uuid) {
+        if (uuid != null) {
+            forfeitedEggs.add(uuid);
+        }
+    }
+
+    private void stripForfeitedEgg(Player player) {
+        if (!forfeitedEggs.remove(player.getUniqueId())) {
+            return;
+        }
+
+        Material eggMaterial = config.getEggMaterial();
+        player.getInventory().remove(eggMaterial);
+        if (player.getInventory().getItemInOffHand().getType() == eggMaterial) {
+            player.getInventory().setItemInOffHand(null);
+        }
+    }
+
     public void markEliminated(UUID uuid, String playerName, Location deathLocation) {
         if (uuid == null) {
             return;
@@ -251,6 +277,7 @@ public final class DeadPlayerService implements Listener {
     public void onPlayerJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
         UUID uuid = player.getUniqueId();
+        stripForfeitedEgg(player);
 
         if (pendingRevives.containsKey(uuid)) {
             PendingRevive pendingRevive = pendingRevives.remove(uuid);
