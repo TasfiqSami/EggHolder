@@ -201,6 +201,8 @@ menus:
 
 teams:
   max-size: 4
+  # Seconds a team invite stays valid. 0 disables expiry.
+  invite-expire-seconds: 60
   prefix-format: "%color%[%team%] &r"
   list-format: "%prefix%%player_color%%player%"
   solo-name-format: "%player% Team"
