@@ -55,7 +55,7 @@ So even if someone does not know the event beforehand, they can think of it like
 
 ## Downloads
 
-- [GitHub release 2.2.4](https://github.com/TasfiqSami/EggHolder/releases/tag/v2.2.4) — includes `EggHolder.jar`.
+- [GitHub release 2.2.5](https://github.com/TasfiqSami/EggHolder/releases/tag/v2.2.5) — includes `EggHolder.jar`.
 - [Modrinth 2.2.3 jar](https://cdn.modrinth.com/data/jm0TqH0V/versions/MUrL8MbB/EggHolder.jar). The existing Modrinth project is still being reviewed, so its public listing may not appear in search yet.
 
 ### Server Software Compatibility
@@ -97,6 +97,12 @@ Important operator note:
 - startup preparation edits the configured world; with `clear-region-first: true`, blocks inside the schematic bounds are cleared before the map is pasted
 - set `prepare-on-startup: false` to defer preparation until the match starts, and set `clear-region-first: false` to overlay the schematic without clearing its bounds
 - admins can rebuild or inspect the managed map in-game with `/endwar world ...`
+
+## Version 2.2.5
+
+- Players can take damage from their own TNT, arrows and fireworks again. The friendly-fire check treated every player as their own teammate (everyone is on a solo team) and cancelled self-damage.
+- Team invites now expire after 60 seconds (`teams.invite-expire-seconds`, `0` disables expiry). Expired invites disappear from `/team accept` suggestions and the invites menu.
+- When a team leader leaves, leadership passes to an online member first instead of whoever joined first, so a team is no longer left with an offline leader.
 
 ## Version 2.2.4
 

@@ -52,6 +52,7 @@ public final class TeamService implements Listener {
     private final Map<UUID, EndWarTeam> teams = new LinkedHashMap<>();
     private final Map<UUID, UUID> playerTeams = new LinkedHashMap<>();
     private final Map<UUID, Set<UUID>> pendingInvites = new LinkedHashMap<>();
+    private final Map<String, InviteStamp> inviteStamps = new LinkedHashMap<>();
 
     private int maxTeamSize;
     private Material teamMenuMaterial;
@@ -120,6 +121,7 @@ public final class TeamService implements Listener {
         teams.clear();
         playerTeams.clear();
         pendingInvites.clear();
+        inviteStamps.clear();
     }
 
     public int getMaxTeamSize() {
@@ -252,10 +254,40 @@ public final class TeamService implements Listener {
         }
 
         pendingInvites.computeIfAbsent(target.getUniqueId(), unused -> new LinkedHashSet<>()).add(team.id());
+        long expireMillis = inviteExpireMillis();
+        long expiresAt = expireMillis > 0L ? System.currentTimeMillis() + expireMillis : 0L;
+        inviteStamps.put(inviteKey(target.getUniqueId(), team.id()), new InviteStamp(target.getUniqueId(), team.id(), expiresAt));
         return true;
     }
 
+    /** Seconds an invite stays valid; 0 or less disables expiry. */
+    private long inviteExpireMillis() {
+        return Math.max(0, plugin.getConfig().getInt("teams.invite-expire-seconds", 60)) * 1000L;
+    }
+
+    private static String inviteKey(UUID targetId, UUID teamId) {
+        return targetId + ":" + teamId;
+    }
+
+    /** Drops expired invites and bookkeeping for invites that were already consumed or removed. */
+    private void pruneExpiredInvites() {
+        long now = System.currentTimeMillis();
+        inviteStamps.values().removeIf(stamp -> {
+            Set<UUID> invites = pendingInvites.get(stamp.targetId());
+            if (invites == null || !invites.contains(stamp.teamId())) {
+                return true;
+            }
+            if (stamp.expiresAtMillis() > 0L && stamp.expiresAtMillis() <= now) {
+                invites.remove(stamp.teamId());
+                return true;
+            }
+            return false;
+        });
+        cleanupEmptyInvites();
+    }
+
     public boolean acceptInvite(Player player, String inviterOrTeamName) {
+        pruneExpiredInvites();
         Set<UUID> invites = pendingInvites.get(player.getUniqueId());
         if (invites == null || invites.isEmpty() || playerTeams.containsKey(player.getUniqueId())) {
             return false;
@@ -354,6 +386,7 @@ public final class TeamService implements Listener {
     }
 
     public List<String> getInviterNames(Player player) {
+        pruneExpiredInvites();
         Set<UUID> invites = pendingInvites.get(player.getUniqueId());
         if (invites == null) {
             return List.of();
@@ -432,7 +465,15 @@ public final class TeamService implements Listener {
         }
 
         if (team.leader().equals(player.getUniqueId())) {
-            team.setLeader(team.members().iterator().next());
+            UUID newLeader = null;
+            for (UUID memberId : team.members()) {
+                Player member = Bukkit.getPlayer(memberId);
+                if (member != null && member.isOnline()) {
+                    newLeader = memberId;
+                    break;
+                }
+            }
+            team.setLeader(newLeader != null ? newLeader : team.members().iterator().next());
         }
         refreshTeamDisplays(team);
         applyPlayerDisplay(player);
@@ -550,6 +591,7 @@ public final class TeamService implements Listener {
     private Inventory createInvitesMenu(Player viewer) {
         Inventory inventory = Bukkit.createInventory(new TeamMenuHolder(viewer.getUniqueId(), TeamMenuPage.INVITES), 54, TextUtil.component("<gradient:#8B5CF6:#22D3EE><bold>TEAM INVITATIONS</bold></gradient>"));
         GuiStyle.frame(inventory);
+        pruneExpiredInvites();
         Set<UUID> invites = pendingInvites.getOrDefault(viewer.getUniqueId(), Collections.emptySet());
         List<Integer> slots = GuiStyle.contentSlots(inventory);
         int slotIndex = 0;
@@ -685,6 +727,12 @@ public final class TeamService implements Listener {
     public void onFriendlyFire(EntityDamageByEntityEvent event) {
         Player attacker = getResponsiblePlayer(event.getDamager());
         if (!(event.getEntity() instanceof Player victim) || attacker == null) {
+            return;
+        }
+
+        // Everyone is on a (solo) team, so a player counts as their own teammate: do not cancel self-damage
+        // such as walking into their own TNT or arrow.
+        if (attacker.getUniqueId().equals(victim.getUniqueId())) {
             return;
         }
 
@@ -1095,6 +1143,9 @@ public final class TeamService implements Listener {
         MAIN,
         INVITES,
         INVITE_PLAYERS
+    }
+
+    private record InviteStamp(UUID targetId, UUID teamId, long expiresAtMillis) {
     }
 
     public static final class EndWarTeam {
