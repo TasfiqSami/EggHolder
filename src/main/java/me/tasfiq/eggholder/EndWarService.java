@@ -1518,10 +1518,11 @@ public final class EndWarService implements Listener {
             return false;
         }
 
-        announceChatAndTitle("end-storm-triggered", "end-storm-title", "end-storm-subtitle", Map.of());
         List<Player> candidates = new ArrayList<>();
+        long now = System.currentTimeMillis();
         for (Player player : Bukkit.getOnlinePlayers()) {
-            if (player.isOnline() && !plugin.getDeadPlayerService().isDead(player) && isEndWorld(player.getWorld())) {
+            if (player.isOnline() && !plugin.getDeadPlayerService().isDead(player) && isEndWorld(player.getWorld())
+                    && entryProtectionUntil.getOrDefault(player.getUniqueId(), 0L) <= now) {
                 candidates.add(player);
             }
         }
@@ -1529,11 +1530,22 @@ public final class EndWarService implements Listener {
             return false;
         }
 
+        announceChatAndTitle("end-storm-triggered", "end-storm-title", "end-storm-subtitle", Map.of());
+        int strikes = Math.max(1, plugin.getConfig().getInt("features.end-storm.strike-targets", 6));
+        double damage = Math.max(0.0D, plugin.getConfig().getDouble("features.end-storm.strike-damage", 4.0D));
+        int slowSeconds = Math.max(0, plugin.getConfig().getInt("features.end-storm.slowness-seconds", 3));
         Collections.shuffle(candidates, ThreadLocalRandom.current());
-        for (int index = 0; index < Math.min(6, candidates.size()); index++) {
+        for (int index = 0; index < Math.min(strikes, candidates.size()); index++) {
             Player target = candidates.get(index);
             endWorld.strikeLightningEffect(target.getLocation());
             TextUtil.spawnParticle(target.getWorld(), Particle.DRAGON_BREATH, target.getLocation(), 24, 1.5D, 0.2D, 1.5D, 0.02D);
+            if (damage > 0.0D) {
+                // Non-lethal: the storm punishes but never decides the match on its own.
+                target.damage(Math.min(damage, Math.max(0.0D, target.getHealth() - 1.0D)));
+            }
+            if (slowSeconds > 0) {
+                target.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, slowSeconds * 20, 0, false, true, true));
+            }
         }
         return true;
     }
@@ -2162,13 +2174,29 @@ public final class EndWarService implements Listener {
         return triggered;
     }
 
+    private static boolean isUpgrade(PotionEffect existing, PotionEffect incoming) {
+        if (incoming.getAmplifier() != existing.getAmplifier()) {
+            return incoming.getAmplifier() > existing.getAmplifier();
+        }
+        boolean existingForever = existing.isInfinite();
+        if (existingForever) {
+            return false;
+        }
+        return incoming.isInfinite() || incoming.getDuration() > existing.getDuration();
+    }
+
     private void applyPotionEffects(Player player, List<ConfiguredPotionEffect> effects) {
         if (player == null) {
             return;
         }
         for (ConfiguredPotionEffect effect : effects) {
-            player.removePotionEffect(effect.type());
-            player.addPotionEffect(effect.toBukkitEffect());
+            PotionEffect incoming = effect.toBukkitEffect();
+            PotionEffect existing = player.getPotionEffect(effect.type());
+            if (existing != null && !isUpgrade(existing, incoming)) {
+                // Never downgrade or shorten something stronger, e.g. the holder's permanent speed.
+                continue;
+            }
+            player.addPotionEffect(incoming);
         }
     }
 

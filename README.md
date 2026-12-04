@@ -106,6 +106,8 @@ Important operator note:
 - Sidebar rebuilt on custom score names: no flicker, no red score numbers, hex/gradient lines never get cut off, member lines hide when the team is smaller.
 - GUI frames and `messages.yml` modernised. Every message supports MiniMessage, gradients, `&#RRGGBB`, `&x` hex and legacy `&`/section codes. Old `messages.yml` and `scoreboard.yml` are backed up (`*.old-v1`) and replaced once on upgrade.
 - Egg protection: armor stands, decorated pots and item despawn can no longer remove the egg. Chorus fruit and command teleports are blocked for the holder during No Escape. Team names are sanitised so they cannot carry MiniMessage click events.
+- End Storm now actually hurts: each strike deals non-lethal damage and brief slowness (`features.end-storm.strike-targets`, `strike-damage`, `slowness-seconds`), skips players in entry protection, and only announces when there is someone to hit.
+- Hotspot, storm, anti-camp and other timed effects no longer overwrite a stronger or longer effect, so the holder keeps their permanent speed.
 - Sponge v2 schematics load for the managed End map (previously only v3).
 - New update checker: on startup the plugin makes one asynchronous request to Modrinth and logs when a newer release exists. Admins with `eggholder.admin` also get a short notice when they join. It never blocks the server or prints errors if Modrinth is unreachable. Turn it off with `systems.check-for-updates: false`.
 

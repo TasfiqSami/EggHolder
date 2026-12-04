@@ -292,6 +292,11 @@ features:
   end-storm:
     enabled: true
     interval-seconds: 180
+    # Each storm strikes this many random living players in the End.
+    strike-targets: 6
+    # Non-lethal damage per strike (4.0 = 2 hearts, 0 disables) and slowness afterwards.
+    strike-damage: 4.0
+    slowness-seconds: 3
   anti-camp-detector:
     enabled: true
     radius: 12.0
