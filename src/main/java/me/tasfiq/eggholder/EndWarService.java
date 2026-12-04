@@ -2398,8 +2398,23 @@ public final class EndWarService implements Listener {
 
     private void restartTasks() {
         cancelTasks();
-        mainTask = Bukkit.getScheduler().runTaskTimer(plugin, this::tickMain, 20L, 20L);
-        visualTask = Bukkit.getScheduler().runTaskTimer(plugin, this::tickVisuals, visualUpdateIntervalTicks, visualUpdateIntervalTicks);
+        mainTask = Bukkit.getScheduler().runTaskTimer(plugin, () -> guardedTick("match", this::tickMain), 20L, 20L);
+        visualTask = Bukkit.getScheduler().runTaskTimer(plugin, () -> guardedTick("visual", this::tickVisuals), visualUpdateIntervalTicks, visualUpdateIntervalTicks);
+    }
+
+    private long lastTickErrorMillis;
+
+    /** A failing tick must not spam the console every tick or stop the other systems from running. */
+    private void guardedTick(String name, Runnable tick) {
+        try {
+            tick.run();
+        } catch (RuntimeException exception) {
+            long now = System.currentTimeMillis();
+            if (now - lastTickErrorMillis > 60_000L) {
+                lastTickErrorMillis = now;
+                plugin.getLogger().log(java.util.logging.Level.WARNING, "End War " + name + " tick failed (further errors are muted for 60s)", exception);
+            }
+        }
     }
 
     private Material parseMaterial(String rawValue, Material fallback) {
