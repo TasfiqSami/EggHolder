@@ -849,7 +849,7 @@ public final class EndWarService implements Listener {
 
         if (plugin.getEggHolderService().isHolder(player) && isNoEscapeTriggered() && event.getItem() != null) {
             Material type = event.getItem().getType();
-            if (type == Material.ENDER_PEARL || type == Material.WIND_CHARGE) {
+            if (type == Material.ENDER_PEARL || type == Material.WIND_CHARGE || type == Material.CHORUS_FRUIT) {
                 event.setCancelled(true);
                 plugin.getMessageManager().sendPrefixed(player, "no-escape-active");
             }
@@ -859,7 +859,10 @@ public final class EndWarService implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onHolderPearlTeleport(PlayerTeleportEvent event) {
         Player player = event.getPlayer();
-        if (event.getCause() == PlayerTeleportEvent.TeleportCause.ENDER_PEARL
+        PlayerTeleportEvent.TeleportCause cause = event.getCause();
+        if ((cause == PlayerTeleportEvent.TeleportCause.ENDER_PEARL
+                || cause == PlayerTeleportEvent.TeleportCause.CHORUS_FRUIT
+                || cause == PlayerTeleportEvent.TeleportCause.COMMAND)
                 && plugin.getEggHolderService().isHolder(player)
                 && isNoEscapeTriggered()) {
             event.setCancelled(true);

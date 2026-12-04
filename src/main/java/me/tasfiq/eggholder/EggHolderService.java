@@ -580,17 +580,58 @@ public final class EggHolderService implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onEggEntityInteract(PlayerInteractEntityEvent event) {
-        if (!isEggProtectionEnabled()) {
-            return;
-        }
-        Player player = event.getPlayer();
-        if (!isEgg(player.getInventory().getItem(event.getHand()))) {
-            return;
-        }
-        Entity target = event.getRightClicked();
-        if (target instanceof ItemFrame || target instanceof ArmorStand || target instanceof Allay) {
+        if (blocksEggEntityStorage(event.getPlayer(), event.getHand(), event.getRightClicked())) {
             event.setCancelled(true);
+        }
+    }
+
+    /** Armor stands raise their own interact events, which do not reach the handler above. */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onEggEntityInteractAt(org.bukkit.event.player.PlayerInteractAtEntityEvent event) {
+        if (blocksEggEntityStorage(event.getPlayer(), event.getHand(), event.getRightClicked())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onEggArmorStandManipulate(org.bukkit.event.player.PlayerArmorStandManipulateEvent event) {
+        if (isEggProtectionEnabled() && isEgg(event.getPlayerItem())) {
+            event.setCancelled(true);
+            plugin.getMessageManager().sendPrefixed(event.getPlayer(), "egg-storage-blocked");
+        }
+    }
+
+    private boolean blocksEggEntityStorage(Player player, org.bukkit.inventory.EquipmentSlot hand, Entity target) {
+        if (!isEggProtectionEnabled() || !isEgg(player.getInventory().getItem(hand))) {
+            return false;
+        }
+        if (target instanceof ItemFrame || target instanceof ArmorStand || target instanceof Allay) {
             plugin.getMessageManager().sendPrefixed(player, "egg-storage-blocked");
+            return true;
+        }
+        return false;
+    }
+
+    /** Decorated pots swallow any right-clicked item, which would hide the egg inside a block. */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onEggIntoPot(PlayerInteractEvent event) {
+        Block clicked = event.getClickedBlock();
+        if (!isEggProtectionEnabled()
+                || event.getAction() != Action.RIGHT_CLICK_BLOCK
+                || clicked == null
+                || clicked.getType() != org.bukkit.Material.DECORATED_POT
+                || !isEgg(event.getItem())) {
+            return;
+        }
+        event.setCancelled(true);
+        plugin.getMessageManager().sendPrefixed(event.getPlayer(), "egg-storage-blocked");
+    }
+
+    /** A dropped egg must never time out: despawning it would delete the only egg. */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onEggItemDespawn(org.bukkit.event.entity.ItemDespawnEvent event) {
+        if (isEggProtectionEnabled() && isEgg(event.getEntity().getItemStack())) {
+            event.setCancelled(true);
         }
     }
 
