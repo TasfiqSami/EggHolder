@@ -68,16 +68,18 @@ final class SpongeSchematic {
                     : rootCompound;
             Map<String, NbtTag> schematic = expectCompound(schematicValue);
 
-            int width = numberValue(schematic.get("Width"));
-            int height = numberValue(schematic.get("Height"));
-            int length = numberValue(schematic.get("Length"));
+            int width = numberValue(requireTag(schematic, "Width"));
+            int height = numberValue(requireTag(schematic, "Height"));
+            int length = numberValue(requireTag(schematic, "Length"));
             if (width <= 0 || height <= 0 || length <= 0) {
                 throw new IOException("Invalid schematic dimensions: " + width + "x" + height + "x" + length);
             }
 
-            Map<String, NbtTag> blocks = expectCompound(tagValue(schematic, "Blocks"));
+            // Sponge v3 nests the data under "Blocks" (Palette/Data); v2 keeps Palette/BlockData at the root.
+            boolean v3 = schematic.containsKey("Blocks");
+            Map<String, NbtTag> blocks = v3 ? expectCompound(tagValue(schematic, "Blocks")) : schematic;
             Map<String, NbtTag> paletteCompound = expectCompound(tagValue(blocks, "Palette"));
-            byte[] encodedData = expectByteArray(tagValue(blocks, "Data"));
+            byte[] encodedData = expectByteArray(tagValue(blocks, v3 ? "Data" : "BlockData"));
 
             int highestPaletteId = -1;
             Map<Integer, String> paletteStates = new LinkedHashMap<>();
@@ -445,6 +447,14 @@ final class SpongeSchematic {
 
     private static boolean isAirState(String state) {
         return state == null || state.equalsIgnoreCase("minecraft:air") || state.equalsIgnoreCase("air");
+    }
+
+    private static NbtTag requireTag(Map<String, NbtTag> compound, String key) throws IOException {
+        NbtTag tag = compound.get(key);
+        if (tag == null) {
+            throw new IOException("Missing schematic tag: " + key);
+        }
+        return tag;
     }
 
     private static Object tagValue(Map<String, NbtTag> compound, String key) throws IOException {
