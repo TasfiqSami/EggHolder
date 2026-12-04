@@ -47,6 +47,7 @@ public final class EggHolderPlugin extends JavaPlugin {
         deadPlayerService.reloadSettings();
         eggHolderService.start();
         endWarService.start();
+        new UpdateChecker(this).start();
     }
 
     @Override

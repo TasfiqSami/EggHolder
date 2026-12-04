@@ -23,6 +23,9 @@ systems:
   # or destroyed by lava, fire and explosions. Only the void can still remove it.
   protect-dragon-egg: true
 
+  # Checks Modrinth once at startup (async, one request) and tells admins when a newer release exists.
+  check-for-updates: true
+
 bossbar:
   enabled: true
   color: RED
