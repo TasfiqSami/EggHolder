@@ -106,6 +106,9 @@ public final class UpdateChecker implements Listener {
 
     /** True when {@code candidate} is a higher dotted version than {@code current}; suffixes after '-' are ignored. */
     static boolean isNewer(String candidate, String current) {
+        if (candidate == null || current == null) {
+            return false;
+        }
         int[] candidateParts = parts(candidate);
         int[] currentParts = parts(current);
         int length = Math.max(candidateParts.length, currentParts.length);
