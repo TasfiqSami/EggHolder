@@ -15,6 +15,7 @@ public final class EggHolderPlugin extends JavaPlugin {
     private KitService kitService;
     private SidebarService sidebarService;
     private EndWarService endWarService;
+    private StatsService statsService;
 
     @Override
     public void onEnable() {
@@ -32,6 +33,8 @@ public final class EggHolderPlugin extends JavaPlugin {
         this.teamService = new TeamService(this);
         this.kitService = new KitService(this);
         this.sidebarService = new SidebarService(this, teamService);
+        this.statsService = new StatsService(this);
+        this.statsService.load();
         this.endWarService = new EndWarService(this, teamService, kitService, sidebarService);
 
         registerCommands();
@@ -48,10 +51,30 @@ public final class EggHolderPlugin extends JavaPlugin {
         eggHolderService.start();
         endWarService.start();
         new UpdateChecker(this).start();
+        registerPlaceholderExpansion();
+    }
+
+    private void registerPlaceholderExpansion() {
+        if (getServer().getPluginManager().getPlugin("PlaceholderAPI") == null) {
+            return;
+        }
+        try {
+            new EggHolderExpansion(this).register();
+            getLogger().info("Registered the %eggholder_*% PlaceholderAPI expansion.");
+        } catch (LinkageError | RuntimeException exception) {
+            getLogger().log(java.util.logging.Level.WARNING, "Could not register the PlaceholderAPI expansion", exception);
+        }
+    }
+
+    public StatsService getStatsService() {
+        return statsService;
     }
 
     @Override
     public void onDisable() {
+        if (statsService != null) {
+            statsService.save();
+        }
         if (eggHolderService != null) {
             eggHolderService.shutdown();
         }
@@ -172,5 +195,13 @@ public final class EggHolderPlugin extends JavaPlugin {
         }
         endWarPluginCommand.setExecutor(endWarAdminCommand);
         endWarPluginCommand.setTabCompleter(endWarAdminCommand);
+
+        StatsCommand statsCommand = new StatsCommand(this, statsService);
+        PluginCommand statsPluginCommand = getCommand("endwarstats");
+        if (statsPluginCommand == null) {
+            throw new IllegalStateException("The /endwarstats command is missing from plugin.yml.");
+        }
+        statsPluginCommand.setExecutor(statsCommand);
+        statsPluginCommand.setTabCompleter(statsCommand);
     }
 }

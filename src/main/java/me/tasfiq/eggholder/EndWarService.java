@@ -505,6 +505,7 @@ public final class EndWarService implements Listener {
         crystalObjectives.clear();
         placedEndBlocks.clear();
         playerStats.clear();
+        plugin.getStatsService().startMatch();
         teamSpawnLocations.clear();
         teamService.resetMatchStats();
         teamService.ensureSoloTeamsForUngroupedPlayers(Bukkit.getOnlinePlayers());
@@ -535,6 +536,7 @@ public final class EndWarService implements Listener {
             return;
         }
         matchState = MatchState.ENDED;
+        plugin.getStatsService().finishMatch();
         cleanupRuntimeEntities();
         restoreStartPortalArea();
         restoreSpawnPlatforms();
@@ -648,10 +650,12 @@ public final class EndWarService implements Listener {
         if (isGameRunning()) {
             PlayerStats victimStats = playerStats.computeIfAbsent(victim.getUniqueId(), unused -> new PlayerStats());
             victimStats.resetStreak();
+            plugin.getStatsService().addDeath(victim);
 
             if (killer != null && !killer.getUniqueId().equals(victim.getUniqueId())) {
                 PlayerStats killerStats = playerStats.computeIfAbsent(killer.getUniqueId(), unused -> new PlayerStats());
                 killerStats.incrementKills();
+                plugin.getStatsService().addKill(killer);
                 teamService.incrementTeamKill(killer);
             }
         }
@@ -1088,6 +1092,12 @@ public final class EndWarService implements Listener {
         }
 
         syncCurrentHolder();
+        if (currentHolderId != null) {
+            Player heldBy = Bukkit.getPlayer(currentHolderId);
+            if (heldBy != null && heldBy.isOnline()) {
+                plugin.getStatsService().addEggSecond(heldBy);
+            }
+        }
         clearExpiredRevengeMarks(now);
         tickEntryProtection(now);
         if (isFeatureEnabled(Feature.END_CRYSTAL_OBJECTIVES) && crystalObjectives.isEmpty() && !isDragonFightActive()) {
@@ -1408,6 +1418,11 @@ public final class EndWarService implements Listener {
             objective.setOwnerTeamId(capturingTeam);
             objective.resetProgress();
             updateObjectiveLabel(objective);
+            for (Player capturer : inRange) {
+                if (capturingTeam.equals(teamService.getTeamId(capturer))) {
+                    plugin.getStatsService().addCrystal(capturer);
+                }
+            }
             TeamService.EndWarTeam team = teamService.getTeam(capturingTeam);
             if (team != null) {
                 for (UUID memberId : team.members()) {

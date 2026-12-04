@@ -4,6 +4,7 @@ main: me.tasfiq.eggholder.EggHolderPlugin
 api-version: '1.20.6'
 author: Tasfiq
 description: End War event plugin with automatic EggHolder tracking, gear, and death spectator mode.
+softdepend: [PlaceholderAPI]
 
 commands:
   eggholder:
@@ -24,10 +25,18 @@ commands:
     permission: eggholder.start
   endwar:
     description: Live admin controls for End War features and the managed End map.
-    usage: /endwar <start|stop|feature|audience|world>
+    usage: /endwar <start|stop|status|feature|audience|world|settings>
     permission: eggholder.admin
+  endwarstats:
+    description: View End War statistics and leaderboards.
+    usage: /endwarstats [player|top [kills|egg|crystals|deaths]]
+    aliases: [ewstats]
+    permission: eggholder.stats
 
 permissions:
+  eggholder.stats:
+    description: Allows use of /endwarstats.
+    default: true
   eggholder.use:
     description: Allows use of the /eggholder command.
     default: op
