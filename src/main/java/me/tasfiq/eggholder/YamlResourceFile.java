@@ -20,6 +20,7 @@ public final class YamlResourceFile {
     }
 
     public void load() {
+        ResourceMigrator.migrate(plugin, fileName);
         File file = new File(plugin.getDataFolder(), fileName);
         if (!file.exists()) {
             plugin.saveResource(fileName, false);

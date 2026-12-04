@@ -88,6 +88,37 @@ class ResourceContractTest {
         assertTrue(load("config.yml").getBoolean("systems.protect-dragon-egg", false));
     }
 
+    @Test
+    void migratedResourcesDeclareVersionAndMessagesRender() {
+        YamlConfiguration messages = load("messages.yml");
+        assertTrue(messages.getInt("file-version", 0) >= 2, "messages.yml needs file-version");
+        assertTrue(load("scoreboard.yml").getInt("file-version", 0) >= 2, "scoreboard.yml needs file-version");
+        for (String key : messages.getKeys(false)) {
+            if (key.equals("file-version")) {
+                continue;
+            }
+            String value = messages.getString(key);
+            assertNotNull(value, "Message " + key + " must be text");
+            assertFalse(value.isBlank(), "Message " + key + " must not be blank");
+            // Must be convertible by the same pipeline the plugin uses at runtime.
+            TextUtil.component(value.replace("%", ""));
+        }
+    }
+
+    @Test
+    void supplyDropModelsAreWellFormed() {
+        for (String model : Set.of("crate", "airdrop")) {
+            YamlConfiguration yaml = load("supply-drop-models/" + model + ".yml");
+            assertEquals(3, yaml.getList("anchor").size(), model + " needs a 3 value anchor");
+            var parts = yaml.getMapList("parts");
+            assertFalse(parts.isEmpty(), model + " has no parts");
+            for (var part : parts) {
+                assertTrue(part.get("block").toString().startsWith("minecraft:"));
+                assertEquals(16, ((java.util.List<?>) part.get("matrix")).size());
+            }
+        }
+    }
+
     private YamlConfiguration load(String name) {
         InputStream stream = getClass().getClassLoader().getResourceAsStream(name);
         assertNotNull(stream, "Missing bundled resource " + name);

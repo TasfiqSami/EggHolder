@@ -1,4 +1,5 @@
 enabled: true
+file-version: 2
 # Every line accepts MiniMessage (<gradient:#A855F7:#38BDF8>, <#RRGGBB>), &#RRGGBB hex and legacy &-codes.
 # At most 15 lines are shown. Member lines disappear automatically when the team has fewer members.
 title: "<gradient:#A855F7:#38BDF8><bold>END WAR</bold></gradient> <dark_gray>\u2022 <red>LIVE"

@@ -100,6 +100,13 @@ Important operator note:
 
 ## Version 2.3.0
 
+- Fixed a console crash every visual tick on Paper 1.21.5+ caused by the hotspot `DRAGON_BREATH` particle; the particle data is now chosen for the running server version. A failing tick is logged once a minute instead of every tick.
+- Supply drops now use BDEngine block-display models (`features.supply-drops.model`: `crate` or `airdrop`). The model sits exactly on the landing block, drops only land where the sky is open and inside the map, the parachute disappears on landing, and the cache is a take-only inventory (nothing can be placed in or swapped through it).
+- End Crystals respawn if they disappear, no longer persist after a crash, and show a floating label with owner and capture progress. Capturing players see an action-bar countdown.
+- Sidebar rebuilt on custom score names: no flicker, no red score numbers, hex/gradient lines never get cut off, member lines hide when the team is smaller.
+- GUI frames and `messages.yml` modernised. Every message supports MiniMessage, gradients, `&#RRGGBB`, `&x` hex and legacy `&`/section codes. Old `messages.yml` and `scoreboard.yml` are backed up (`*.old-v1`) and replaced once on upgrade.
+- Egg protection: armor stands, decorated pots and item despawn can no longer remove the egg. Chorus fruit and command teleports are blocked for the holder during No Escape. Team names are sanitised so they cannot carry MiniMessage click events.
+- Sponge v2 schematics load for the managed End map (previously only v3).
 - New update checker: on startup the plugin makes one asynchronous request to Modrinth and logs when a newer release exists. Admins with `eggholder.admin` also get a short notice when they join. It never blocks the server or prints errors if Modrinth is unreachable. Turn it off with `systems.check-for-updates: false`.
 
 ## Version 2.2.5

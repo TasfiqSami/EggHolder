@@ -6,6 +6,8 @@
 #   - Legacy codes:    &a &c &l &o &n &m &k &r and the section sign form
 # Placeholders such as %player% are filled in by the plugin and must be kept.
 
+file-version: 2
+
 prefix: "<gradient:#A855F7:#22D3EE><bold>EGG WAR</bold></gradient> <dark_gray>»</dark_gray> "
 
 # ---- General --------------------------------------------------------------

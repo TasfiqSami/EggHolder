@@ -23,6 +23,7 @@ public final class MessageManager {
     }
 
     public void load() {
+        ResourceMigrator.migrate(plugin, "messages.yml");
         File messagesFile = new File(plugin.getDataFolder(), "messages.yml");
         if (!messagesFile.exists()) {
             plugin.saveResource("messages.yml", false);
