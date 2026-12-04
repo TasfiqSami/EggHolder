@@ -1,0 +1,208 @@
+# Crate with parachute (BDEngine model 20359, https://block-display.com/bd/20359)
+# anchor = point of the model (before transforms) that sits on the landing block center/floor.
+anchor: [0.5, 2.8125, 0.5]
+parts:
+  - block: "minecraft:red_concrete"
+    matrix: [1, 0, 0, 0, 0, 1, 0, 2.8125, 0, 0, 1, 0, 0, 0, 0, 1]
+  - block: "minecraft:blue_concrete"
+    matrix: [1.02, 0, 0, -0.01, 0, 0.3, 0, 3.5625, 0, 0, 1.02, -0.01, 0, 0, 0, 1]
+  - block: "minecraft:red_carpet"
+    matrix: [0.8, 0, 0, 0.1, 0, 0, 0.8, 2.9125, 0, -1, 0, 0.06, 0, 0, 0, 1]
+  - block: "minecraft:red_carpet"
+    matrix: [0.8, 0, 0, 0.1, 0, 0, 0.8, 2.9125, 0, -1, 0, 1.00375, 0, 0, 0, 1]
+  - block: "minecraft:red_carpet"
+    matrix: [0, 1, 0, -0.003125, 0, 0, 0.8, 2.9125, 0.8, 0, 0, 0.1, 0, 0, 0, 1]
+  - block: "minecraft:red_carpet"
+    matrix: [0, 1, 0, 0.93875, 0, 0, 0.8, 2.9125, 0.8, 0, 0, 0.1, 0, 0, 0, 1]
+  - block: "minecraft:redstone_block"
+    matrix: [0.2, 0, 0, 0.1, 0, 0.8, 0, 2.9125, 0, 0, 0.1, -0.003125, 0, 0, 0, 1]
+  - block: "minecraft:redstone_block"
+    matrix: [0.2, 0, 0, 0.4, 0, 0.8, 0, 2.9125, 0, 0, 0.1, -0.003125, 0, 0, 0, 1]
+  - block: "minecraft:redstone_block"
+    matrix: [0.2, 0, 0, 0.7, 0, 0.8, 0, 2.9125, 0, 0, 0.1, -0.00375, 0, 0, 0, 1]
+  - block: "minecraft:redstone_block"
+    matrix: [0.2, 0, 0, 0.1, 0, 0.8, 0, 2.9125, 0, 0, 0.1, 0.90625, 0, 0, 0, 1]
+  - block: "minecraft:redstone_block"
+    matrix: [0.2, 0, 0, 0.4, 0, 0.8, 0, 2.9125, 0, 0, 0.1, 0.90625, 0, 0, 0, 1]
+  - block: "minecraft:redstone_block"
+    matrix: [0.2, 0, 0, 0.7, 0, 0.8, 0, 2.9125, 0, 0, 0.1, 0.90625, 0, 0, 0, 1]
+  - block: "minecraft:redstone_block"
+    matrix: [0, 0, -0.1, 0.09125, 0, 0.8, 0, 2.9125, 0.2, 0, 0, 0.1, 0, 0, 0, 1]
+  - block: "minecraft:redstone_block"
+    matrix: [0, 0, -0.1, 0.09125, 0, 0.8, 0, 2.9125, 0.2, 0, 0, 0.7, 0, 0, 0, 1]
+  - block: "minecraft:redstone_block"
+    matrix: [0, 0, -0.1, 0.09125, 0, 0.8, 0, 2.9125, 0.2, 0, 0, 0.4, 0, 0, 0, 1]
+  - block: "minecraft:redstone_block"
+    matrix: [0, 0, -0.1, 1.008125, 0, 0.8, 0, 2.9125, 0.2, 0, 0, 0.1, 0, 0, 0, 1]
+  - block: "minecraft:redstone_block"
+    matrix: [0, 0, -0.1, 1.008125, 0, 0.8, 0, 2.9125, 0.2, 0, 0, 0.7, 0, 0, 0, 1]
+  - block: "minecraft:redstone_block"
+    matrix: [0, 0, -0.1, 1.008125, 0, 0.8, 0, 2.9125, 0.2, 0, 0, 0.4, 0, 0, 0, 1]
+  - block: "minecraft:black_wool"
+    matrix: [0.08, 0, 0, 0.1875, 0, 1.06, 0, 2.8125, 0, 0, 0.03, 1, 0, 0, 0, 1]
+  - block: "minecraft:black_wool"
+    matrix: [0.08, 0, 0, 0.73, 0, 1.06, 0, 2.8125, 0, 0, 0.03, 1, 0, 0, 0, 1]
+  - block: "minecraft:black_wool"
+    matrix: [0.08, 0, 0, 0.1875, 0, 1.06, 0, 2.8125, 0, 0, 0.03, -0.02, 0, 0, 0, 1]
+  - block: "minecraft:black_wool"
+    matrix: [0.08, 0, 0, 0.73, 0, 1.06, 0, 2.8125, 0, 0, 0.03, -0.02, 0, 0, 0, 1]
+  - block: "minecraft:black_wool"
+    matrix: [0, 0, -0.03, 1.03, 0, 1.06, 0, 2.8125, 0.08, 0, 0, 0.1875, 0, 0, 0, 1]
+  - block: "minecraft:black_wool"
+    matrix: [0, 0, -0.03, 1.03, 0, 1.06, 0, 2.8125, 0.08, 0, 0, 0.73, 0, 0, 0, 1]
+  - block: "minecraft:black_wool"
+    matrix: [0, 0, -0.03, 0, 0, 1.06, 0, 2.8125, 0.08, 0, 0, 0.1875, 0, 0, 0, 1]
+  - block: "minecraft:black_wool"
+    matrix: [0, 0, -0.03, 0, 0, 1.06, 0, 2.8125, 0.08, 0, 0, 0.73, 0, 0, 0, 1]
+  - block: "minecraft:black_wool"
+    matrix: [0, 1.06, 0, -0.03, 0, 0, 0.03, 3.8525, 0.08, 0, 0, 0.73, 0, 0, 0, 1]
+  - block: "minecraft:black_wool"
+    matrix: [0, 1.06, 0, -0.03, 0, 0, 0.03, 3.8525, 0.08, 0, 0, 0.1875, 0, 0, 0, 1]
+  - block: "minecraft:black_wool"
+    matrix: [0.08, 0, 0, 0.1875, 0, 0, -0.02, 3.8725, 0, 1.05, 0, -0.02, 0, 0, 0, 1]
+  - block: "minecraft:black_wool"
+    matrix: [0.08, 0, 0, 0.73, 0, 0, -0.02, 3.8725, 0, 1.05, 0, -0.02, 0, 0, 0, 1]
+  - block: "minecraft:black_wool"
+    matrix: [0.08, 0, 0, 0.1875, 0, 0, -0.02, 2.8125, 0, 1.05, 0, -0.02, 0, 0, 0, 1]
+  - block: "minecraft:black_wool"
+    matrix: [0.08, 0, 0, 0.73, 0, 0, -0.02, 2.8125, 0, 1.05, 0, -0.02, 0, 0, 0, 1]
+  - block: "minecraft:black_wool"
+    matrix: [0, 1.06, 0, -0.03, 0, 0, 0.03, 2.8025, 0.08, 0, 0, 0.73, 0, 0, 0, 1]
+  - block: "minecraft:black_wool"
+    matrix: [0, 1.06, 0, -0.03, 0, 0, 0.03, 2.8025, 0.08, 0, 0, 0.1875, 0, 0, 0, 1]
+  - block: "minecraft:iron_trapdoor[facing:east,half:bottom,open:false,powered:false,waterlogged:false]"
+    matrix: [0.1, 0, 0, 0.17625, 0, 0, 0.1, 3.5, 0, -0.1, 0, -0.01, 0, 0, 0, 1]
+  - block: "minecraft:iron_trapdoor[facing:east,half:bottom,open:false,powered:false,waterlogged:false]"
+    matrix: [0.1, 0, 0, 0.718125, 0, 0, 0.1, 3.5, 0, -0.1, 0, -0.01, 0, 0, 0, 1]
+  - block: "minecraft:iron_trapdoor[facing:east,half:bottom,open:false,powered:false,waterlogged:false]"
+    matrix: [0.1, 0, 0, 0.17625, 0, 0, 0.1, 3.5, 0, -0.1, 0, 1.04, 0, 0, 0, 1]
+  - block: "minecraft:iron_trapdoor[facing:east,half:bottom,open:false,powered:false,waterlogged:false]"
+    matrix: [0.1, 0, 0, 0.718125, 0, 0, 0.1, 3.5, 0, -0.1, 0, 1.04, 0, 0, 0, 1]
+  - block: "minecraft:iron_trapdoor[facing:east,half:bottom,open:false,powered:false,waterlogged:false]"
+    matrix: [0, 0.1, 0, -0.043125, 0, 0, 0.1, 3.5, 0.1, 0, 0, 0.17625, 0, 0, 0, 1]
+  - block: "minecraft:iron_trapdoor[facing:east,half:bottom,open:false,powered:false,waterlogged:false]"
+    matrix: [0, 0.1, 0, -0.043125, 0, 0, 0.1, 3.5, 0.1, 0, 0, 0.72, 0, 0, 0, 1]
+  - block: "minecraft:iron_trapdoor[facing:east,half:bottom,open:false,powered:false,waterlogged:false]"
+    matrix: [0, 0.1, 0, 1.02375, 0, 0, 0.1, 3.5, 0.1, 0, 0, 0.17625, 0, 0, 0, 1]
+  - block: "minecraft:iron_trapdoor[facing:east,half:bottom,open:false,powered:false,waterlogged:false]"
+    matrix: [0, 0.1, 0, 1.02375, 0, 0, 0.1, 3.5, 0.1, 0, 0, 0.72, 0, 0, 0, 1]
+  - block: "minecraft:blue_carpet"
+    matrix: [0.9, 0, 0, 0.05, 0, 1, 0, 3.8025, 0, 0, 0.9, 0.05, 0, 0, 0, 1]
+  - block: "minecraft:blue_carpet"
+    matrix: [0.9, 0, 0, 0.05, 0, 0, 0.2, 3.625, 0, -1, 0, 0.048125, 0, 0, 0, 1]
+  - block: "minecraft:blue_carpet"
+    matrix: [0.9, 0, 0, 0.05, 0, 0, 0.2, 3.625, 0, -1, 0, 1.01375, 0, 0, 0, 1]
+  - block: "minecraft:blue_carpet"
+    matrix: [0, -1, 0, 0.05, 0.2, 0, 0, 3.625, 0, 0, 0.9, 0.05, 0, 0, 0, 1]
+  - block: "minecraft:blue_carpet"
+    matrix: [0, -1, 0, 1.01375, 0.2, 0, 0, 3.625, 0, 0, 0.9, 0.05, 0, 0, 0, 1]
+  - block: "minecraft:iron_trapdoor[facing:east,half:bottom,open:false,powered:false,waterlogged:false]"
+    matrix: [0.1, 0, 0, 0.72, 0, 0.1, 0, 3.875, 0, 0, 0.1, 0.18, 0, 0, 0, 1]
+  - block: "minecraft:iron_trapdoor[facing:east,half:bottom,open:false,powered:false,waterlogged:false]"
+    matrix: [0.1, 0, 0, 0.1875, 0, 0.1, 0, 3.875, 0, 0, 0.1, 0.18, 0, 0, 0, 1]
+  - block: "minecraft:iron_trapdoor[facing:east,half:bottom,open:false,powered:false,waterlogged:false]"
+    matrix: [0.1, 0, 0, 0.1875, 0, 0.1, 0, 3.875, 0, 0, 0.1, 0.71, 0, 0, 0, 1]
+  - block: "minecraft:iron_trapdoor[facing:east,half:bottom,open:false,powered:false,waterlogged:false]"
+    matrix: [0.1, 0, 0, 0.72, 0, 0.1, 0, 3.875, 0, 0, 0.1, 0.71, 0, 0, 0, 1]
+  - block: "minecraft:green_carpet"
+    matrix: [0.9659258, 0.258819, 0, 0.6548563, -0.258819, 0.9659258, 0, 7.912753, 0, 0, 1, 0, 0, 0, 0, 1]
+    parachute: true
+  - block: "minecraft:green_carpet"
+    matrix: [-1, 0, 0, 1, 0, 0.9659258, -0.258819, 7.9375, 0, -0.258819, -0.9659258, 0, 0, 0, 0, 1]
+    parachute: true
+  - block: "minecraft:green_carpet"
+    matrix: [1, 0, 0, 0, 0, 0.9659258, -0.258819, 7.9375, 0, 0.258819, 0.9659258, 1, 0, 0, 0, 1]
+    parachute: true
+  - block: "minecraft:green_carpet"
+    matrix: [0.9659258, 0.258819, 0, 0.9860151, -0.258819, 0.9659258, 0, 7.941247, 0, 0, 1, 0, 0, 0, 0, 1]
+    parachute: true
+  - block: "minecraft:green_carpet"
+    matrix: [-0.9659258, -0.258819, 0, 0, -0.258819, 0.9659258, 0, 7.9375, 0, 0, -1, 1, 0, 0, 0, 1]
+    parachute: true
+  - block: "minecraft:green_carpet"
+    matrix: [0.9659258, 0.25, -0.0669873, 1, -0.258819, 0.9330127, -0.25, 7.9375, 0, 0.258819, 0.9659258, 1, 0, 0, 0, 1]
+    parachute: true
+  - block: "minecraft:green_carpet"
+    matrix: [1, 0, 0, 0, 0, 0.9659258, -0.258819, 7.9375, 0, 0.258819, 0.9659258, 1, 0, 0, 0, 1]
+    parachute: true
+  - block: "minecraft:green_carpet"
+    matrix: [0.9659258, -0.25, 0.0669873, -0.9820659, 0.258819, 0.9330127, -0.25, 7.685027, 0, 0.258819, 0.9659258, 1, 0, 0, 0, 1]
+    parachute: true
+  - block: "minecraft:green_carpet"
+    matrix: [-0.9659258, -0.258819, 0, 0, -0.25, 0.9330127, -0.258819, 7.9375, 0.0669873, -0.25, -0.9659258, 0, 0, 0, 0, 1]
+    parachute: true
+  - block: "minecraft:green_carpet"
+    matrix: [0.9659258, 0.258819, 0, 1, -0.25, 0.9330127, 0.258819, 7.675071, 0.0669873, -0.25, 0.9659258, -0.9793982, 0, 0, 0, 1]
+    parachute: true
+  - block: "minecraft:green_carpet"
+    matrix: [0.8660254, 0.5, 0, 1.947207, -0.5, 0.8660254, 0, 7.685161, 0, 0, 1, 0, 0, 0, 0, 1]
+    parachute: true
+  - block: "minecraft:green_carpet"
+    matrix: [1, 0, 0, 0, 0, 0.8660254, -0.5, 7.682428, 0, 0.5, 0.8660254, 1.951941, 0, 0, 0, 1]
+    parachute: true
+  - block: "minecraft:green_carpet"
+    matrix: [-0.8660254, -0.5, 0, -0.9431133, -0.5, 0.8660254, 0, 7.69602, 0, 0, -1, 1, 0, 0, 0, 1]
+    parachute: true
+  - block: "minecraft:green_carpet"
+    matrix: [-1, 0, 0, 1, 0, 0.8660254, -0.5, 7.69602, 0, -0.5, -0.8660254, -0.9431133, 0, 0, 0, 1]
+    parachute: true
+  - block: "minecraft:green_carpet"
+    matrix: [-0.9659258, -0.25, 0.0669873, 0.4185231, -0.25, 0.8342338, -0.4914815, 7.867805, 0.0669873, -0.4914815, -0.8683079, -0.5337424, 0, 0, 0, 1]
+    parachute: true
+  - block: "minecraft:green_carpet"
+    matrix: [0.9659258, 0.25, 0.0669873, 0.5653165, -0.25, 0.8342338, 0.4914815, 7.383833, 0.0669873, -0.4914815, 0.8683079, -1.354294, 0, 0, 0, 1]
+    parachute: true
+  - block: "minecraft:green_carpet"
+    matrix: [0.8748733, 0.4831521, 0.0340713, 1.572147, -0.4834359, 0.8667313, 0.1227463, 7.687592, 0.02977446, -0.1238587, 0.9918531, -0.6258724, 0, 0, 0, 1]
+    parachute: true
+  - block: "minecraft:green_carpet"
+    matrix: [0.8683079, 0.4914815, -0.0669873, 1.493608, -0.4914815, 0.8342338, -0.25, 7.90376, -0.0669873, 0.25, 0.9659258, 0.6448402, 0, 0, 0, 1]
+    parachute: true
+  - block: "minecraft:green_carpet"
+    matrix: [0.9659258, 0.258819, 0, 0.5416329, -0.2241439, 0.8365163, -0.5, 7.875513, -0.1294095, 0.4829629, 0.8660254, 1.551925, 0, 0, 0, 1]
+    parachute: true
+  - block: "minecraft:green_carpet"
+    matrix: [1, 0, 0, 0, 0, 0.8660254, -0.5, 7.682428, 0, 0.5, 0.8660254, 1.951941, 0, 0, 0, 1]
+    parachute: true
+  - block: "minecraft:green_carpet"
+    matrix: [-0.9659258, -0.258819, 0, 0.425867, -0.25, 0.9330127, 0.258819, 7.50104, -0.0669873, 0.25, -0.9659258, 2.485681, 0, 0, 0, 1]
+    parachute: true
+  - block: "minecraft:green_carpet"
+    matrix: [0.8660254, -0.4829629, 0.1294095, -1.452628, 0.5, 0.8365163, -0.2241439, 7.340831, 0, 0.258819, 0.9659258, 0.6875, 0, 0, 0, 1]
+    parachute: true
+  - block: "minecraft:green_carpet"
+    matrix: [-0.8660254, -0.4829629, 0.1294095, -0.4910373, -0.5, 0.8365163, -0.2241439, 7.913002, 0, -0.258819, -0.9659258, 0.4976665, 0, 0, 0, 1]
+    parachute: true
+  - block: "minecraft:green_carpet"
+    matrix: [-0.9659258, -0.258819, 0, 0.1940699, -0.258819, 0.9659258, 0, 7.976361, 0, 0, -1, 1, 0, 0, 0, 1]
+    parachute: true
+  - block: "minecraft:green_carpet"
+    matrix: [3.33e-08, 0, 1, 0.02921109, -0.2464916, 0.9691449, 8.2e-09, 7.891413, -0.9691449, -0.2464916, 3.23e-08, 0.1914993, 0, 0, 0, 1]
+    parachute: true
+  - block: "minecraft:green_carpet"
+    matrix: [0, 0, -1, 0.8680755, -0.2794939, 0.9601475, 0, 7.912623, 0.9601475, 0.2794939, 0, 0.6383949, 0, 0, 0, 1]
+    parachute: true
+  - block: "minecraft:black_carpet"
+    matrix: [0.04851479, 0, -0.9676876, 0.1849404, 0.01209609, 0, 3.881183, 3.889224, 0, -0.5, 0, 0.25, 0, 0, 0, 1]
+    parachute: true
+  - block: "minecraft:black_carpet"
+    matrix: [0.04851479, 0, -0.9676876, 0.1849404, 0.01209609, 0, 3.881183, 3.889224, 0, -0.5, 0, 0.78, 0, 0, 0, 1]
+    parachute: true
+  - block: "minecraft:black_carpet"
+    matrix: [0.04806308, 0, 1.102549, 0.7492331, -0.01378187, 0, 3.845047, 3.898035, 0, -0.5, 0, 0.25, 0, 0, 0, 1]
+    parachute: true
+  - block: "minecraft:black_carpet"
+    matrix: [0.04806308, 0, 1.102549, 0.7446686, -0.01378187, 0, 3.845047, 3.899344, 0, -0.5, 0, 0.78, 0, 0, 0, 1]
+    parachute: true
+  - block: "minecraft:black_carpet"
+    matrix: [0.04999238, 0.002258508, 0.06743092, 0.7342392, -0.0008726203, 0.1293898, 3.863115, 3.824227, 0, -0.4829629, 1.035276, 0.7650844, 0, 0, 0, 1]
+    parachute: true
+  - block: "minecraft:black_carpet"
+    matrix: [0.04999238, 0.002258508, 0.06743092, 0.2053495, -0.0008726203, 0.1293898, 3.863115, 3.833458, 0, -0.4829629, 1.035276, 0.7650844, 0, 0, 0, 1]
+    parachute: true
+  - block: "minecraft:black_carpet"
+    matrix: [0.04999238, -0.002258508, 0.06743092, 0.7354774, -0.0008726203, -0.1293898, 3.863115, 3.895164, 0, -0.4829629, -1.035276, 0.2241439, 0, 0, 0, 1]
+    parachute: true
+  - block: "minecraft:black_carpet"
+    matrix: [0.04999238, -0.002258508, 0.06743092, 0.2065877, -0.0008726203, -0.1293898, 3.863115, 3.904396, 0, -0.4829629, -1.035276, 0.2241439, 0, 0, 0, 1]
+    parachute: true

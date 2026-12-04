@@ -177,4 +177,5 @@ supply-drop-spawned: "<gradient:#A855F7:#38BDF8><bold>Supply cache inbound</bold
 supply-drop-title: "<gradient:#A855F7:#38BDF8><bold>SUPPLY CACHE</bold></gradient>"
 supply-drop-subtitle: "<white>Incoming crate at <light_purple>%x% %y% %z%</light_purple>"
 supply-drop-landed: "<gradient:#A855F7:#38BDF8><bold>Supply cache landed</bold></gradient> <gray>at <white>%x% %y% %z%<gray>."
+supply-drop-label: "<gradient:#A855F7:#38BDF8><bold>SUPPLY DROP</bold></gradient>\n<gray>Right-click to open"
 supply-drop-no-safe-location: "<red>Supply drop canceled: no safe landing point inside the event map."

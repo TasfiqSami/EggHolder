@@ -129,7 +129,7 @@ public final class MessageManager {
         }
     }
 
-    private String raw(String path) {
+    public String raw(String path) {
         String raw = messages.getString(path);
         return raw == null ? "&cMissing message: " + path : raw;
     }

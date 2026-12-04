@@ -457,6 +457,8 @@ features:
           icon: true
   supply-drops:
     enabled: true
+    # Block-display model: crate (BDEngine 20359) or airdrop (BDEngine 8073)
+    model: crate
     interval-seconds: 300
     spawn-height: 40
     descent-per-visual-tick: 1.15

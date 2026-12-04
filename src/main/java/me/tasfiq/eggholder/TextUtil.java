@@ -31,6 +31,27 @@ public final class TextUtil {
     private TextUtil() {
     }
 
+    /**
+     * Spawns a particle with the data type the running server expects. 1.21.5+ requires a Float for
+     * DRAGON_BREATH while older versions only accept no data, so the data class is checked at runtime.
+     */
+    public static void spawnParticle(org.bukkit.World world, org.bukkit.Particle particle, org.bukkit.Location location,
+            int count, double offsetX, double offsetY, double offsetZ, double extra) {
+        if (world == null || location == null) {
+            return;
+        }
+        Class<?> dataType = particle.getDataType();
+        try {
+            if (dataType == Float.class) {
+                world.spawnParticle(particle, location, count, offsetX, offsetY, offsetZ, extra, 1.0F);
+            } else if (dataType == Void.class) {
+                world.spawnParticle(particle, location, count, offsetX, offsetY, offsetZ, extra);
+            }
+        } catch (IllegalArgumentException ignored) {
+            // A particle that cannot be rendered must never break the visual task.
+        }
+    }
+
     public static String colorize(String input) {
         if (input == null) {
             return "";

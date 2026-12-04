@@ -31,6 +31,8 @@ import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.AreaEffectCloud;
 import org.bukkit.entity.EnderDragon;
 import org.bukkit.entity.EnderCrystal;
+import org.bukkit.entity.Display;
+import org.bukkit.entity.TextDisplay;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Firework;
 import org.bukkit.entity.Item;
@@ -177,7 +179,7 @@ public final class EndWarService implements Listener {
         this.kitService = kitService;
         this.sidebarService = sidebarService;
         try {
-            this.supplyDropModel = SupplyDropModel.load(plugin);
+            this.supplyDropModel = SupplyDropModel.load(plugin, plugin.getConfig().getString("features.supply-drops.model", SupplyDropModel.DEFAULT_MODEL));
         } catch (java.io.IOException exception) {
             throw new IllegalStateException("Unable to load bundled supply drop model", exception);
         }
@@ -1009,13 +1011,34 @@ public final class EndWarService implements Listener {
 
     @EventHandler
     public void onSupplyDropDamage(EntityDamageEvent event) {
-        if (activeSupplyDrop == null) {
-            return;
-        }
-        UUID uuid = event.getEntity().getUniqueId();
-        if (activeSupplyDrop.displayUuids().contains(uuid)) {
+        if (findSupplyDropByEntity(event.getEntity().getUniqueId()) != null) {
             event.setCancelled(true);
         }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onSupplyDropEntityInteract(org.bukkit.event.player.PlayerInteractEntityEvent event) {
+        SupplyDrop drop = findSupplyDropByEntity(event.getRightClicked().getUniqueId());
+        if (drop == null) {
+            return;
+        }
+        event.setCancelled(true);
+        Player player = event.getPlayer();
+        if (drop.landed() && event.getHand() == EquipmentSlot.HAND && !plugin.getDeadPlayerService().isDead(player)) {
+            player.openInventory(drop.inventory());
+        }
+    }
+
+    private SupplyDrop findSupplyDropByEntity(UUID uuid) {
+        if (activeSupplyDrop != null && activeSupplyDrop.displayUuids().contains(uuid)) {
+            return activeSupplyDrop;
+        }
+        for (SupplyDrop drop : landedSupplyDrops.values()) {
+            if (drop.displayUuids().contains(uuid)) {
+                return drop;
+            }
+        }
+        return null;
     }
 
     @EventHandler
@@ -1324,8 +1347,16 @@ public final class EndWarService implements Listener {
         }
 
         for (CrystalObjective objective : crystalObjectives.values()) {
+            Location objectiveLocation = objective.captureLocation();
+            if (objectiveLocation.getWorld() != null && objectiveLocation.isChunkLoaded()) {
+                Entity existing = objective.crystalUuid() == null ? null : Bukkit.getEntity(objective.crystalUuid());
+                if (existing == null || !existing.isValid()) {
+                    spawnObjectiveEntities(objective);
+                }
+            }
             UUID capturingTeam = null;
             boolean contested = false;
+            List<Player> inRange = new ArrayList<>();
             for (Player player : Bukkit.getOnlinePlayers()) {
                 if (!player.isOnline() || plugin.getDeadPlayerService().isDead(player) || !isEndWorld(player.getWorld())) {
                     continue;
@@ -1338,6 +1369,7 @@ public final class EndWarService implements Listener {
                 if (teamId == null) {
                     continue;
                 }
+                inRange.add(player);
 
                 if (capturingTeam == null) {
                     capturingTeam = teamId;
@@ -1349,20 +1381,30 @@ public final class EndWarService implements Listener {
 
             if (contested || capturingTeam == null) {
                 objective.resetProgress();
+                for (Player player : inRange) {
+                    player.sendActionBar(TextUtil.component("<red><bold>Crystal contested</bold> <gray>- clear the other team"));
+                }
+                updateObjectiveLabel(objective);
                 continue;
             }
 
             if (capturingTeam.equals(objective.ownerTeamId())) {
+                updateObjectiveLabel(objective);
                 continue;
             }
 
             objective.incrementProgress();
+            for (Player player : inRange) {
+                player.sendActionBar(TextUtil.component("<aqua><bold>Capturing crystal</bold> <gray>" + objective.progressSeconds() + "/" + objective.captureSeconds() + "s"));
+            }
             if (objective.progressSeconds() < objective.captureSeconds()) {
+                updateObjectiveLabel(objective);
                 continue;
             }
 
             objective.setOwnerTeamId(capturingTeam);
             objective.resetProgress();
+            updateObjectiveLabel(objective);
             TeamService.EndWarTeam team = teamService.getTeam(capturingTeam);
             if (team != null) {
                 for (UUID memberId : team.members()) {
@@ -1488,7 +1530,7 @@ public final class EndWarService implements Listener {
         for (int index = 0; index < Math.min(6, candidates.size()); index++) {
             Player target = candidates.get(index);
             endWorld.strikeLightningEffect(target.getLocation());
-            target.getWorld().spawnParticle(Particle.DRAGON_BREATH, target.getLocation(), 24, 1.5D, 0.2D, 1.5D, 0.02D, 1.0F);
+            TextUtil.spawnParticle(target.getWorld(), Particle.DRAGON_BREATH, target.getLocation(), 24, 1.5D, 0.2D, 1.5D, 0.02D);
         }
         return true;
     }
@@ -1528,12 +1570,15 @@ public final class EndWarService implements Listener {
             plugin.getMessageManager().broadcastPrefixed("supply-drop-no-safe-location", Map.of());
             return false;
         }
-        double spawnY = ground.getY() + supplyDropSpawnHeight;
+        ground = new Location(endWorld, ground.getBlockX() + 0.5D, ground.getBlockY(), ground.getBlockZ() + 0.5D);
+        double spawnY = Math.min(ground.getY() + supplyDropSpawnHeight, endWorld.getMaxHeight() + 32.0D);
+        endWorld.addPluginChunkTicket(ground.getBlockX() >> 4, ground.getBlockZ() >> 4, plugin);
         List<UUID> modelEntities;
         try {
-            modelEntities = supplyDropModel.spawn(endWorld, supplyDropModelOrigin(ground, spawnY));
+            modelEntities = supplyDropModel.spawn(endWorld, supplyDropModelOrigin(ground, spawnY), (int) visualUpdateIntervalTicks);
         } catch (RuntimeException exception) {
             plugin.getLogger().log(java.util.logging.Level.SEVERE, "Could not spawn the bundled supply drop model", exception);
+            endWorld.removePluginChunkTicket(ground.getBlockX() >> 4, ground.getBlockZ() >> 4, plugin);
             return false;
         }
         Inventory loot = Bukkit.createInventory(new SupplyDropHolder(UUID.randomUUID()), 27, TextUtil.component("&5&lSupply Drop"));
@@ -1610,7 +1655,12 @@ public final class EndWarService implements Listener {
         }
         Block floor = ground.clone().subtract(0.0D, 1.0D, 0.0D).getBlock();
         Block landing = ground.getBlock();
-        return floor.getType().isSolid() && !floor.isLiquid() && landing.isPassable() && !landing.isLiquid();
+        if (!floor.getType().isSolid() || floor.isLiquid() || !landing.isPassable() || landing.isLiquid()) {
+            return false;
+        }
+        // The crate falls from the sky, so the column above the landing spot must be open.
+        int highest = endWorld.getHighestBlockYAt(ground.getBlockX(), ground.getBlockZ(), org.bukkit.HeightMap.MOTION_BLOCKING_NO_LEAVES);
+        return highest <= floor.getY() && !isInsideCenterRing(ground);
     }
 
     private void updateFallingSupplyDrop(SupplyDrop drop) {
@@ -1632,9 +1682,16 @@ public final class EndWarService implements Listener {
         double nextY = Math.max(targetY, drop.currentY() - descent);
         Location nextOrigin = supplyDropModelOrigin(drop.targetLocation().clone().add(offsetX, 0.0D, offsetZ), nextY);
         if (!supplyDropModel.move(drop.displayUuids(), nextOrigin)) {
-            cleanupSupplyDrop(drop);
-            activeSupplyDrop = null;
-            return;
+            // A part vanished (chunk unload or stray kill): rebuild the model where it should be.
+            supplyDropModel.remove(drop.displayUuids());
+            try {
+                drop = drop.withDisplays(supplyDropModel.spawn(endWorld, nextOrigin, (int) visualUpdateIntervalTicks));
+            } catch (RuntimeException exception) {
+                plugin.getLogger().log(java.util.logging.Level.WARNING, "Could not rebuild the falling supply drop", exception);
+                cleanupSupplyDrop(drop);
+                activeSupplyDrop = null;
+                return;
+            }
         }
         activeSupplyDrop = drop.withCurrentY(nextY);
     }
@@ -1645,24 +1702,46 @@ public final class EndWarService implements Listener {
         }
 
         Location center = hotspot.center().clone().add(0.0D, hotspotVisualHeight, 0.0D);
-        endWorld.spawnParticle(Particle.DRAGON_BREATH, center, hotspotCloudParticleCount, hotspot.radius() / 2.1D, 0.15D, hotspot.radius() / 2.1D, 0.0D, 1.0F);
+        TextUtil.spawnParticle(endWorld, Particle.DRAGON_BREATH, center, hotspotCloudParticleCount, hotspot.radius() / 2.1D, 0.15D, hotspot.radius() / 2.1D, 0.0D);
         endWorld.spawnParticle(Particle.WITCH, center, Math.max(6, hotspotCloudParticleCount / 3), hotspot.radius() / 2.5D, 0.1D, hotspot.radius() / 2.5D, 0.01D);
 
         for (int index = 0; index < hotspotRingParticlePoints; index++) {
             double angle = (Math.PI * 2.0D * index) / hotspotRingParticlePoints;
             Location point = center.clone().add(Math.cos(angle) * hotspot.radius(), 0.0D, Math.sin(angle) * hotspot.radius());
-            endWorld.spawnParticle(Particle.DRAGON_BREATH, point, 2, 0.12D, 0.04D, 0.12D, 0.0D, 1.0F);
+            TextUtil.spawnParticle(endWorld, Particle.DRAGON_BREATH, point, 2, 0.12D, 0.04D, 0.12D, 0.0D);
         }
     }
 
     private void landSupplyDrop(SupplyDrop drop) {
         Block block = drop.targetLocation().getBlock();
-        block.setType(Material.ENDER_CHEST, false);
-        if (block.getState() instanceof Container container) {
-            container.update(true, false);
+        // An invisible barrier keeps the block interactable while the display crate is the visible part.
+        block.setType(Material.BARRIER, false);
+        Location origin = supplyDropModelOrigin(drop.targetLocation(), block.getY());
+        supplyDropModel.settle(drop.displayUuids(), origin);
+        List<UUID> remaining = new ArrayList<>(supplyDropModel.removeParachute(drop.displayUuids()));
+        try {
+            TextDisplay label = endWorld.spawn(origin.clone().add(0.0D, 1.6D, 0.0D), TextDisplay.class, entity -> {
+                entity.setPersistent(false);
+                entity.setInvulnerable(true);
+                entity.setGravity(false);
+                entity.setBillboard(Display.Billboard.CENTER);
+                entity.setViewRange(1.0F);
+                entity.text(TextUtil.component(plugin.getMessageManager().raw("supply-drop-label")));
+            });
+            remaining.add(label.getUniqueId());
+            org.bukkit.entity.Interaction hitbox = endWorld.spawn(origin.clone(), org.bukkit.entity.Interaction.class, entity -> {
+                entity.setPersistent(false);
+                entity.setInvulnerable(true);
+                entity.setInteractionWidth(1.2F);
+                entity.setInteractionHeight(1.3F);
+                entity.setResponsive(true);
+            });
+            remaining.add(hitbox.getUniqueId());
+        } catch (RuntimeException exception) {
+            plugin.getLogger().log(java.util.logging.Level.FINE, "Could not spawn the supply drop label", exception);
         }
-
-        SupplyDrop landed = drop.withLanded(true);
+        endWorld.spawnParticle(Particle.END_ROD, origin.clone().add(0.0D, 1.0D, 0.0D), 40, 0.6D, 0.6D, 0.6D, 0.05D);
+        SupplyDrop landed = drop.withDisplays(List.copyOf(remaining)).withLanded(true);
         landedSupplyDrops.put(BlockKey.of(block), landed);
         activeSupplyDrop = null;
         plugin.getMessageManager().broadcastPrefixed("supply-drop-landed", Map.of(
@@ -1676,9 +1755,10 @@ public final class EndWarService implements Listener {
         supplyDropModel.remove(drop.displayUuids());
         Block block = drop.targetLocation().getBlock();
         landedSupplyDrops.remove(BlockKey.of(block));
-        if (block.getType() == Material.ENDER_CHEST) {
+        if (block.getType() == Material.BARRIER || block.getType() == Material.ENDER_CHEST) {
             block.setType(Material.AIR, false);
         }
+        endWorld.removePluginChunkTicket(block.getX() >> 4, block.getZ() >> 4, plugin);
     }
 
     private void fillSupplyDropInventory(Inventory inventory) {
@@ -1930,13 +2010,55 @@ public final class EndWarService implements Listener {
                 existing.remove();
             }
 
-            EnderCrystal crystal = endWorld.spawn(location.clone(), EnderCrystal.class, entity -> {
-                entity.setInvulnerable(true);
-                entity.setShowingBottom(true);
-                entity.setBeamTarget(null);
-            });
-            crystalObjectives.put(BlockKey.of(location.getBlock()), new CrystalObjective(location.clone(), captureRadius, captureSeconds, crystal.getUniqueId()));
+            CrystalObjective objective = new CrystalObjective(location.clone(), captureRadius, captureSeconds, null);
+            spawnObjectiveEntities(objective);
+            crystalObjectives.put(BlockKey.of(location.getBlock()), objective);
         }
+    }
+
+    private void spawnObjectiveEntities(CrystalObjective objective) {
+        Location location = objective.captureLocation();
+        EnderCrystal crystal = endWorld.spawn(location.clone(), EnderCrystal.class, entity -> {
+            entity.setPersistent(false);
+            entity.setInvulnerable(true);
+            entity.setShowingBottom(true);
+            entity.setBeamTarget(null);
+        });
+        objective.setCrystalUuid(crystal.getUniqueId());
+        if (objective.labelUuid() == null || !(Bukkit.getEntity(objective.labelUuid()) instanceof TextDisplay)) {
+            TextDisplay label = endWorld.spawn(location.clone().add(0.0D, 2.9D, 0.0D), TextDisplay.class, entity -> {
+                entity.setPersistent(false);
+                entity.setInvulnerable(true);
+                entity.setGravity(false);
+                entity.setBillboard(Display.Billboard.CENTER);
+                entity.setViewRange(1.5F);
+            });
+            objective.setLabelUuid(label.getUniqueId());
+        }
+        updateObjectiveLabel(objective);
+    }
+
+    private void updateObjectiveLabel(CrystalObjective objective) {
+        if (!(objective.labelUuid() != null && Bukkit.getEntity(objective.labelUuid()) instanceof TextDisplay label)) {
+            return;
+        }
+        String ownerName = "Neutral";
+        TeamService.EndWarTeam owner = objective.ownerTeamId() == null ? null : teamService.getTeam(objective.ownerTeamId());
+        if (owner != null) {
+            ownerName = owner.name();
+        }
+        int total = objective.captureSeconds();
+        int filled = Math.min(total, objective.progressSeconds());
+        net.kyori.adventure.text.Component bar = net.kyori.adventure.text.Component.text("\u2588".repeat(filled), net.kyori.adventure.text.format.NamedTextColor.AQUA)
+                .append(net.kyori.adventure.text.Component.text("\u2588".repeat(Math.max(0, total - filled)), net.kyori.adventure.text.format.NamedTextColor.DARK_GRAY));
+        label.text(net.kyori.adventure.text.Component.text()
+                .append(TextUtil.component("<gradient:#38BDF8:#A855F7><bold>END CRYSTAL</bold></gradient>"))
+                .appendNewline()
+                .append(net.kyori.adventure.text.Component.text("Owner: ", net.kyori.adventure.text.format.NamedTextColor.GRAY))
+                .append(net.kyori.adventure.text.Component.text(ownerName, net.kyori.adventure.text.format.NamedTextColor.WHITE))
+                .appendNewline()
+                .append(bar)
+                .build());
     }
 
     private Inventory createAudienceMenu(Player viewer) {
@@ -2188,6 +2310,10 @@ public final class EndWarService implements Listener {
             if (entity != null) {
                 entity.remove();
             }
+            Entity label = objective.labelUuid() == null ? null : Bukkit.getEntity(objective.labelUuid());
+            if (label != null) {
+                label.remove();
+            }
         }
         crystalObjectives.clear();
     }
@@ -2204,11 +2330,13 @@ public final class EndWarService implements Listener {
 
     private void cleanupSupplyDrop(SupplyDrop drop) {
         supplyDropModel.remove(drop.displayUuids());
+        if (endWorld != null) {
+            endWorld.removePluginChunkTicket(drop.targetLocation().getBlockX() >> 4, drop.targetLocation().getBlockZ() >> 4, plugin);
+        }
     }
 
     private Location supplyDropModelOrigin(Location target, double y) {
-        // The model's source origin is left of its center by about two blocks.
-        return new Location(endWorld, target.getX() + 2.0D, y, target.getZ() - 0.5D);
+        return new Location(endWorld, target.getX(), y, target.getZ());
     }
 
     private void cancelTasks() {
@@ -2554,6 +2682,10 @@ public final class EndWarService implements Listener {
             return new SupplyDrop(displayUuids, targetLocation, inventory, landed, currentY);
         }
 
+        private SupplyDrop withDisplays(List<UUID> displayUuids) {
+            return new SupplyDrop(displayUuids, targetLocation, inventory, landed, currentY);
+        }
+
         private SupplyDrop withCurrentY(double currentY) {
             return new SupplyDrop(displayUuids, targetLocation, inventory, landed, currentY);
         }
@@ -2612,7 +2744,8 @@ public final class EndWarService implements Listener {
         private final Location captureLocation;
         private final double captureRadius;
         private final int captureSeconds;
-        private final UUID crystalUuid;
+        private UUID crystalUuid;
+        private UUID labelUuid;
         private UUID ownerTeamId;
         private int progressSeconds;
 
@@ -2637,6 +2770,18 @@ public final class EndWarService implements Listener {
 
         private UUID crystalUuid() {
             return crystalUuid;
+        }
+
+        private void setCrystalUuid(UUID crystalUuid) {
+            this.crystalUuid = crystalUuid;
+        }
+
+        private UUID labelUuid() {
+            return labelUuid;
+        }
+
+        private void setLabelUuid(UUID labelUuid) {
+            this.labelUuid = labelUuid;
         }
 
         private UUID ownerTeamId() {
