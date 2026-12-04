@@ -1581,7 +1581,7 @@ public final class EndWarService implements Listener {
             endWorld.removePluginChunkTicket(ground.getBlockX() >> 4, ground.getBlockZ() >> 4, plugin);
             return false;
         }
-        Inventory loot = Bukkit.createInventory(new SupplyDropHolder(UUID.randomUUID()), 27, TextUtil.component("&5&lSupply Drop"));
+        Inventory loot = Bukkit.createInventory(new SupplyDropHolder(UUID.randomUUID()), 27, TextUtil.component("<gradient:#A855F7:#38BDF8><bold>SUPPLY DROP</bold></gradient>"));
         fillSupplyDropInventory(loot);
         activeSupplyDrop = new SupplyDrop(modelEntities, ground, loot, false, spawnY);
         announceChatAndTitle(
@@ -1762,18 +1762,61 @@ public final class EndWarService implements Listener {
     }
 
     private void fillSupplyDropInventory(Inventory inventory) {
+        // Only real loot goes in: decoration items could be taken and would keep the drop from ever emptying.
         inventory.clear();
-        GuiStyle.frame(inventory);
-        inventory.setItem(4, GuiStyle.info(Material.NETHER_STAR, "<gradient:#A855F7:#38BDF8><bold>SUPPLY CACHE</bold></gradient>", List.of("<gray>Take what your team needs.", "<dark_gray>Items are shared with everyone.")));
         List<ConfiguredItem> items = new ArrayList<>(supplyDropLoot);
         Collections.shuffle(items);
-        List<Integer> slots = GuiStyle.contentSlots(inventory);
-        int slot = 0;
+        List<Integer> slots = new ArrayList<>();
+        for (int slot = 0; slot < inventory.getSize(); slot++) {
+            slots.add(slot);
+        }
+        Collections.shuffle(slots);
+        int index = 0;
         for (ConfiguredItem item : items) {
-            if (slot >= slots.size()) {
+            if (index >= slots.size()) {
                 break;
             }
-            inventory.setItem(slots.get(slot++), item.createStack());
+            inventory.setItem(slots.get(index++), item.createStack());
+        }
+    }
+
+    /** Supply drop inventories are take-only: nothing may be placed in, and no item can be swapped through. */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onSupplyDropClick(InventoryClickEvent event) {
+        if (!(event.getView().getTopInventory().getHolder() instanceof SupplyDropHolder)) {
+            return;
+        }
+        boolean topClicked = event.getClickedInventory() != null && event.getClickedInventory().equals(event.getView().getTopInventory());
+        if (!topClicked) {
+            // Shift-clicking from the player's inventory would deposit into the cache.
+            if (event.getAction() == org.bukkit.event.inventory.InventoryAction.MOVE_TO_OTHER_INVENTORY) {
+                event.setCancelled(true);
+            }
+            return;
+        }
+        switch (event.getAction()) {
+            case PICKUP_ALL, PICKUP_SOME, PICKUP_HALF, PICKUP_ONE, DROP_ONE_SLOT, DROP_ALL_SLOT, MOVE_TO_OTHER_INVENTORY -> {
+                // Taking from the cache is the point of a supply drop.
+            }
+            default -> event.setCancelled(true);
+        }
+        if (event.getClick() == org.bukkit.event.inventory.ClickType.NUMBER_KEY
+                || event.getClick() == org.bukkit.event.inventory.ClickType.SWAP_OFFHAND) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onSupplyDropDrag(org.bukkit.event.inventory.InventoryDragEvent event) {
+        if (!(event.getView().getTopInventory().getHolder() instanceof SupplyDropHolder)) {
+            return;
+        }
+        int topSize = event.getView().getTopInventory().getSize();
+        for (int rawSlot : event.getRawSlots()) {
+            if (rawSlot < topSize) {
+                event.setCancelled(true);
+                return;
+            }
         }
     }
 

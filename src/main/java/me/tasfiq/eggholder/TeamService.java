@@ -999,7 +999,9 @@ public final class TeamService implements Listener {
     }
 
     private String sanitizeTeamName(String input) {
-        String stripped = TextUtil.stripColor(input).trim();
+        // Escaped MiniMessage tags survive stripColor as literal text and would be parsed as live tags
+        // (including click events) when the name is later placed in a message, so only plain characters stay.
+        String stripped = TextUtil.stripColor(input).replaceAll("[^\\p{L}\\p{N} _.'-]", "").trim();
         if (stripped.length() > 20) {
             stripped = stripped.substring(0, 20);
         }

@@ -15,21 +15,33 @@ public final class GuiStyle {
     }
 
     public static void frame(Inventory inventory) {
-        ItemStack pane = new ItemStack(Material.PURPLE_STAINED_GLASS_PANE);
-        ItemMeta meta = pane.getItemMeta();
-        if (meta != null) {
-            meta.displayName(TextUtil.component("<dark_purple> "));
-            pane.setItemMeta(meta);
-        }
+        ItemStack border = pane(Material.BLACK_STAINED_GLASS_PANE);
+        ItemStack corner = pane(Material.PURPLE_STAINED_GLASS_PANE);
+        ItemStack accent = pane(Material.MAGENTA_STAINED_GLASS_PANE);
 
-        int rows = inventory.getSize() / 9;
-        for (int slot = 0; slot < inventory.getSize(); slot++) {
+        int size = inventory.getSize();
+        int rows = size / 9;
+        for (int slot = 0; slot < size; slot++) {
             int row = slot / 9;
             int column = slot % 9;
-            if (row == 0 || row == rows - 1 || column == 0 || column == 8) {
-                inventory.setItem(slot, pane.clone());
+            if (row != 0 && row != rows - 1 && column != 0 && column != 8) {
+                continue;
             }
+            boolean isCorner = (row == 0 || row == rows - 1) && (column == 0 || column == 8);
+            boolean isAccent = (row == 0 || row == rows - 1) && (column == 1 || column == 7);
+            inventory.setItem(slot, (isCorner ? corner : isAccent ? accent : border).clone());
         }
+    }
+
+    private static ItemStack pane(Material material) {
+        ItemStack pane = new ItemStack(material);
+        ItemMeta meta = pane.getItemMeta();
+        if (meta != null) {
+            meta.displayName(net.kyori.adventure.text.Component.empty());
+            meta.setHideTooltip(true);
+            pane.setItemMeta(meta);
+        }
+        return pane;
     }
 
     public static List<Integer> contentSlots(Inventory inventory) {

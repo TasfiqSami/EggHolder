@@ -17,11 +17,15 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.scoreboard.Criteria;
 import org.bukkit.scoreboard.DisplaySlot;
 import org.bukkit.scoreboard.Objective;
+import org.bukkit.scoreboard.Score;
 import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.ScoreboardManager;
 import org.bukkit.scoreboard.Team;
 
 public final class SidebarService implements Listener {
+
+    private static final String[] ROW_KEYS = {"§0", "§1", "§2", "§3", "§4", "§5", "§6", "§7", "§8", "§9", "§a", "§b", "§c", "§d", "§e"};
+    private static final java.util.regex.Pattern MEMBER_PLACEHOLDER = java.util.regex.Pattern.compile("%member_(\\d+)(?:_health)?%");
 
     private final EggHolderPlugin plugin;
     private final TeamService teamService;
@@ -50,7 +54,7 @@ public final class SidebarService implements Listener {
         scoreboardFile.load();
         FileConfiguration configuration = scoreboardFile.getConfiguration();
         this.enabled = configuration.getBoolean("enabled", true);
-        this.title = configuration.getString("title", "&5&lEND WAR");
+        this.title = configuration.getString("title", "<gradient:#A855F7:#38BDF8><bold>END WAR</bold></gradient>");
         this.lastRenderedLines.clear();
         this.lines = configuration.getStringList("lines");
         if (this.lines.isEmpty()) {
@@ -108,6 +112,7 @@ public final class SidebarService implements Listener {
         Objective objective = scoreboard.getObjective("endwar");
         if (objective == null) {
             objective = scoreboard.registerNewObjective("endwar", Criteria.DUMMY, TextUtil.component(title));
+            hideNumbers(objective);
         }
         objective.displayName(TextUtil.component(title));
         objective.setDisplaySlot(DisplaySlot.SIDEBAR);
@@ -116,17 +121,29 @@ public final class SidebarService implements Listener {
             return;
         }
 
-        for (String entry : new ArrayList<>(scoreboard.getEntries())) {
-            scoreboard.resetScores(entry);
-        }
-
+        // One fixed, invisible entry per row; the visible text is the score's custom name, which accepts
+        // any component (hex, gradients, no 40 character limit) and avoids flicker from resetting scores.
         int score = rendered.size();
-        for (String line : rendered) {
-            objective.getScore(line).setScore(score--);
+        for (int index = 0; index < ROW_KEYS.length; index++) {
+            if (index >= rendered.size()) {
+                scoreboard.resetScores(ROW_KEYS[index]);
+                continue;
+            }
+            Score row = objective.getScore(ROW_KEYS[index]);
+            row.setScore(score--);
+            row.customName(TextUtil.component(rendered.get(index)));
         }
 
         lastRenderedLines.put(player.getUniqueId(), rendered);
         player.setScoreboard(scoreboard);
+    }
+
+    private static void hideNumbers(Objective objective) {
+        try {
+            objective.numberFormat(io.papermc.paper.scoreboard.numbers.NumberFormat.blank());
+        } catch (RuntimeException | LinkageError ignored) {
+            // Older servers keep the red score numbers.
+        }
     }
 
     private void syncTeamsFromMain(Scoreboard target) {
@@ -204,19 +221,27 @@ public final class SidebarService implements Listener {
         }
 
         List<String> output = new ArrayList<>();
-        int uniqueIndex = 0;
-        for (String line : lines.subList(0, Math.min(lines.size(), 15))) {
-            String rendered = TextUtil.format(line, placeholders);
-            output.add(makeUnique(rendered, uniqueIndex++));
+        for (String line : lines) {
+            if (output.size() >= ROW_KEYS.length) {
+                break;
+            }
+            if (referencesMissingMember(line, members.size())) {
+                continue;
+            }
+            // MiniMessage/legacy/hex are parsed later by TextUtil.component, so keep the raw formatted line.
+            output.add(TextUtil.replacePlaceholders(line, placeholders));
         }
         return output;
     }
 
-    private String makeUnique(String rendered, int index) {
-        String[] suffixes = {"§0", "§1", "§2", "§3", "§4", "§5", "§6", "§7", "§8", "§9", "§a", "§b", "§c", "§d", "§e"};
-        String suffix = suffixes[Math.max(0, Math.min(index, suffixes.length - 1))];
-        String line = rendered.length() > 38 ? rendered.substring(0, 38) : rendered;
-        return line + suffix;
+    private static boolean referencesMissingMember(String line, int memberCount) {
+        java.util.regex.Matcher matcher = MEMBER_PLACEHOLDER.matcher(line);
+        while (matcher.find()) {
+            if (Integer.parseInt(matcher.group(1)) > memberCount) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private String safeValue(String value, String fallback) {
