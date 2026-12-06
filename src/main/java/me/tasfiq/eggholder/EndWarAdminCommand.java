@@ -68,6 +68,14 @@ public final class EndWarAdminCommand implements CommandExecutor, TabCompleter {
             case "world" -> {
                 return handleWorldCommand(sender, label, args);
             }
+            case "settings" -> {
+                if (!(sender instanceof org.bukkit.entity.Player player)) {
+                    plugin.getMessageManager().sendPrefixed(sender, "endwar-settings-player-only");
+                    return true;
+                }
+                plugin.getAdminSettingsMenu().open(player);
+                return true;
+            }
             default -> {
                 plugin.getMessageManager().sendPrefixed(sender, "endwar-usage", Map.of("%label%", label));
                 return true;
@@ -168,15 +176,25 @@ public final class EndWarAdminCommand implements CommandExecutor, TabCompleter {
                     plugin.getMessageManager().sendPrefixed(sender, "endwar-world-locked");
                     return true;
                 }
-                if (!plugin.getManagedEndWorldService().prepareWorld(true)) {
-                    plugin.getMessageManager().sendPrefixed(sender, "endwar-world-prepare-failed");
+                if (plugin.getManagedEndWorldService().isPreparing()) {
+                    plugin.getMessageManager().sendPrefixed(sender, "endwar-world-already-preparing");
                     return true;
                 }
-                plugin.getMessageManager().sendPrefixed(
-                        sender,
-                        "endwar-world-prepared",
-                        plugin.getManagedEndWorldService().createStatusPlaceholders()
-                );
+                plugin.getMessageManager().sendPrefixed(sender, "endwar-world-preparing");
+                plugin.getManagedEndWorldService().prepareWorldAsync(true, ready -> {
+                    if (sender instanceof org.bukkit.entity.Player player && !player.isOnline()) {
+                        return;
+                    }
+                    if (!ready) {
+                        plugin.getMessageManager().sendPrefixed(sender, "endwar-world-prepare-failed");
+                        return;
+                    }
+                    plugin.getMessageManager().sendPrefixed(
+                            sender,
+                            "endwar-world-prepared",
+                            plugin.getManagedEndWorldService().createStatusPlaceholders()
+                    );
+                });
                 return true;
             }
             case "status" -> {
@@ -201,7 +219,7 @@ public final class EndWarAdminCommand implements CommandExecutor, TabCompleter {
         }
 
         if (args.length == 1) {
-            return partial(args[0], List.of("start", "stop", "status", "feature", "audience", "world"));
+            return partial(args[0], List.of("start", "stop", "status", "feature", "audience", "world", "settings"));
         }
         if (args.length == 2) {
             if (args[0].equalsIgnoreCase("feature")) {

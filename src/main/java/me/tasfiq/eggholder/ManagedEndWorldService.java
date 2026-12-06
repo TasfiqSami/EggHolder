@@ -61,6 +61,9 @@ public final class ManagedEndWorldService {
         reload();
     }
 
+    private boolean preparing;
+    private int prepareProgressPercent;
+
     public void start() {
         if (!enabled) {
             statusMessage = "Managed End world disabled";
@@ -68,7 +71,12 @@ public final class ManagedEndWorldService {
         }
 
         if (prepareOnStartup) {
-            prepareWorld(false);
+            if (plugin.getConfig().getBoolean("managed-end-world.chunked-prepare", true)) {
+                // Worlds are not ready during onEnable on every server, so start on the first tick.
+                org.bukkit.Bukkit.getScheduler().runTask(plugin, () -> prepareWorldAsync(false, ready -> { }));
+            } else {
+                prepareWorld(false);
+            }
             return;
         }
 
@@ -76,6 +84,7 @@ public final class ManagedEndWorldService {
     }
 
     public void shutdown() {
+        preparing = false;
         dragonCrystalLocations = List.of();
         prepared = false;
     }
@@ -127,55 +136,224 @@ public final class ManagedEndWorldService {
             statusMessage = "Managed End world disabled";
             return false;
         }
+        if (preparing) {
+            return false;
+        }
 
         try {
-            extractBundledSchematicIfConfigured();
-            SpongeSchematic schematic = loadSchematic();
-            logUnsupportedStates(schematic);
-            World world = getOrCreateManagedWorld();
-            if (world == null) {
-                statusMessage = "Failed to create " + worldName;
+            PrepareContext context = beginPrepare();
+            if (context == null) {
                 return false;
             }
-
-            managedWorld = world;
-            PastePlacement placement = createPlacement(world, schematic);
-            this.mapBounds = new MapBounds(
-                    placement.originX(),
-                    placement.originX() + schematic.width() - 1,
-                    placement.originZ(),
-                    placement.originZ() + schematic.length() - 1
-            );
-            ensureChunksLoaded(world, placement, schematic);
+            ensureChunksLoaded(context.world(), context.placement(), context.schematic());
             if (clearRegionFirst || forceRepaste) {
-                clearPasteRegion(world, placement, schematic);
+                clearPasteRegion(context.world(), context.placement(), context.schematic());
             }
-            pasteSchematic(world, placement, schematic);
-
-            this.endCenter = placement.centerLocation();
-            world.setSpawnLocation(endCenter);
-
-            List<SpongeSchematic.PedestalAnchor> pedestals = schematic.detectCrystalPedestals(
-                    pedestalMinDistance,
-                    pedestalMaxDistance,
-                    dragonCrystalLimit
-            );
-            this.dragonCrystalLocations = refineCrystalAnchors(toWorldLocations(placement, pedestals));
-            prepareDragonBattle(world);
-            this.prepared = true;
-
-            statusMessage = "Ready in " + world.getName()
-                    + " at " + endCenter.getBlockX() + " " + endCenter.getBlockY() + " " + endCenter.getBlockZ()
-                    + " with " + dragonCrystalLocations.size() + " crystal anchors";
-            plugin.getLogger().info("Managed End world prepared from " + schematicResourcePath + ". " + statusMessage);
+            pasteSchematic(context.world(), context.placement(), context.schematic());
+            finishPrepare(context);
             return true;
         } catch (Exception exception) {
-            prepared = false;
-            mapBounds = null;
-            statusMessage = "Prepare failed: " + exception.getMessage();
-            plugin.getLogger().severe("Failed to prepare the managed End world: " + exception.getMessage());
-            exception.printStackTrace();
+            failPrepare(exception);
             return false;
+        }
+    }
+
+    public boolean isPreparing() {
+        return preparing;
+    }
+
+    public int getPrepareProgressPercent() {
+        return prepareProgressPercent;
+    }
+
+    /**
+     * Prepares the map in small slices (about 25 ms of work per tick) so large schematics never freeze the
+     * server. The callback runs on the main thread with {@code true} when the map is ready.
+     */
+    public void prepareWorldAsync(boolean forceRepaste, java.util.function.Consumer<Boolean> done) {
+        if (!enabled) {
+            statusMessage = "Managed End world disabled";
+            done.accept(false);
+            return;
+        }
+        if (preparing) {
+            done.accept(false);
+            return;
+        }
+        PrepareContext context;
+        try {
+            context = beginPrepare();
+        } catch (Exception exception) {
+            failPrepare(exception);
+            done.accept(false);
+            return;
+        }
+        if (context == null) {
+            done.accept(false);
+            return;
+        }
+        preparing = true;
+        prepareProgressPercent = 0;
+        statusMessage = "Preparing 0%";
+        new PrepareJob(context, clearRegionFirst || forceRepaste, done).runTaskTimer(plugin, 1L, 1L);
+    }
+
+    private PrepareContext beginPrepare() throws Exception {
+        extractBundledSchematicIfConfigured();
+        SpongeSchematic schematic = loadSchematic();
+        logUnsupportedStates(schematic);
+        World world = getOrCreateManagedWorld();
+        if (world == null) {
+            statusMessage = "Failed to create " + worldName;
+            return null;
+        }
+
+        managedWorld = world;
+        PastePlacement placement = createPlacement(world, schematic);
+        this.mapBounds = new MapBounds(
+                placement.originX(),
+                placement.originX() + schematic.width() - 1,
+                placement.originZ(),
+                placement.originZ() + schematic.length() - 1
+        );
+        return new PrepareContext(world, placement, schematic);
+    }
+
+    private void finishPrepare(PrepareContext context) {
+        World world = context.world();
+        PastePlacement placement = context.placement();
+        SpongeSchematic schematic = context.schematic();
+        this.endCenter = placement.centerLocation();
+        world.setSpawnLocation(endCenter);
+
+        List<SpongeSchematic.PedestalAnchor> pedestals = schematic.detectCrystalPedestals(
+                pedestalMinDistance,
+                pedestalMaxDistance,
+                dragonCrystalLimit
+        );
+        this.dragonCrystalLocations = refineCrystalAnchors(toWorldLocations(placement, pedestals));
+        prepareDragonBattle(world);
+        this.prepared = true;
+
+        statusMessage = "Ready in " + world.getName()
+                + " at " + endCenter.getBlockX() + " " + endCenter.getBlockY() + " " + endCenter.getBlockZ()
+                + " with " + dragonCrystalLocations.size() + " crystal anchors";
+        plugin.getLogger().info("Managed End world prepared from " + schematicResourcePath + ". " + statusMessage);
+    }
+
+    private void failPrepare(Exception exception) {
+        prepared = false;
+        mapBounds = null;
+        statusMessage = "Prepare failed: " + exception.getMessage();
+        plugin.getLogger().log(java.util.logging.Level.SEVERE, "Failed to prepare the managed End world", exception);
+    }
+
+    private record PrepareContext(World world, PastePlacement placement, SpongeSchematic schematic) {
+    }
+
+    private final class PrepareJob extends org.bukkit.scheduler.BukkitRunnable {
+        private static final long BUDGET_NANOS = 25_000_000L;
+
+        private final PrepareContext context;
+        private final boolean clear;
+        private final java.util.function.Consumer<Boolean> done;
+        private final int minChunkX;
+        private final int chunkWidth;
+        private final int chunkCount;
+        private final List<SpongeSchematic.PlacedBlock> blocks;
+        private int phase;
+        private int chunkIndex;
+        private int clearColumn;
+        private int blockIndex;
+
+        private PrepareJob(PrepareContext context, boolean clear, java.util.function.Consumer<Boolean> done) {
+            this.context = context;
+            this.clear = clear;
+            this.done = done;
+            SpongeSchematic schematic = context.schematic();
+            PastePlacement placement = context.placement();
+            this.minChunkX = Math.floorDiv(placement.originX(), 16);
+            int maxChunkX = Math.floorDiv(placement.originX() + schematic.width() - 1, 16);
+            int minChunkZ = Math.floorDiv(placement.originZ(), 16);
+            int maxChunkZ = Math.floorDiv(placement.originZ() + schematic.length() - 1, 16);
+            this.chunkWidth = maxChunkX - minChunkX + 1;
+            this.chunkCount = chunkWidth * (maxChunkZ - minChunkZ + 1);
+            this.blocks = schematic.nonAirBlocks();
+        }
+
+        @Override
+        public void run() {
+            World world = context.world();
+            PastePlacement placement = context.placement();
+            SpongeSchematic schematic = context.schematic();
+            long deadline = System.nanoTime() + BUDGET_NANOS;
+            try {
+                while (System.nanoTime() < deadline) {
+                    if (phase == 0) {
+                        if (chunkIndex < chunkCount) {
+                            int chunkX = minChunkX + chunkIndex % chunkWidth;
+                            int chunkZ = Math.floorDiv(placement.originZ(), 16) + chunkIndex / chunkWidth;
+                            world.getChunkAt(chunkX, chunkZ).load(true);
+                            chunkIndex++;
+                        } else {
+                            phase = clear ? 1 : 2;
+                        }
+                    } else if (phase == 1) {
+                        int columns = schematic.width() * schematic.length();
+                        if (clearColumn < columns) {
+                            clearColumn(world, placement, schematic, clearColumn % schematic.width(), clearColumn / schematic.width());
+                            clearColumn++;
+                        } else {
+                            phase = 2;
+                        }
+                    } else if (phase == 2) {
+                        if (blockIndex < blocks.size()) {
+                            SpongeSchematic.PlacedBlock block = blocks.get(blockIndex++);
+                            world.getBlockAt(
+                                    placement.originX() + block.x(),
+                                    placement.originY() + block.y(),
+                                    placement.originZ() + block.z()
+                            ).setBlockData(block.blockData(), false);
+                        } else {
+                            phase = 3;
+                        }
+                    } else {
+                        cancel();
+                        finishPrepare(context);
+                        preparing = false;
+                        done.accept(true);
+                        return;
+                    }
+                }
+                updateProgress(schematic);
+            } catch (Exception exception) {
+                cancel();
+                preparing = false;
+                failPrepare(exception);
+                done.accept(false);
+            }
+        }
+
+        private void updateProgress(SpongeSchematic schematic) {
+            double chunkPart = chunkCount == 0 ? 1.0D : (double) chunkIndex / chunkCount;
+            int columns = Math.max(1, schematic.width() * schematic.length());
+            double clearPart = clear ? (double) clearColumn / columns : 1.0D;
+            double pastePart = blocks.isEmpty() ? 1.0D : (double) blockIndex / blocks.size();
+            prepareProgressPercent = (int) Math.min(99, Math.round((chunkPart + (clear ? clearPart : 1.0D) + pastePart) / 3.0D * 100.0D));
+            statusMessage = "Preparing " + prepareProgressPercent + "%";
+        }
+    }
+
+    private void clearColumn(World world, PastePlacement placement, SpongeSchematic schematic, int x, int z) {
+        for (int y = 0; y < schematic.height(); y++) {
+            org.bukkit.block.Block block = world.getBlockAt(
+                    placement.originX() + x,
+                    placement.originY() + y,
+                    placement.originZ() + z
+            );
+            if (!block.getType().isAir()) {
+                block.setType(org.bukkit.Material.AIR, false);
+            }
         }
     }
 

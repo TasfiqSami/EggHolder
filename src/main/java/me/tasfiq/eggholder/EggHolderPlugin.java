@@ -16,6 +16,7 @@ public final class EggHolderPlugin extends JavaPlugin {
     private SidebarService sidebarService;
     private EndWarService endWarService;
     private StatsService statsService;
+    private AdminSettingsMenu adminSettingsMenu;
 
     @Override
     public void onEnable() {
@@ -37,6 +38,7 @@ public final class EggHolderPlugin extends JavaPlugin {
         this.statsService.load();
         this.endWarService = new EndWarService(this, teamService, kitService, sidebarService);
 
+        this.adminSettingsMenu = new AdminSettingsMenu(this, endWarService);
         registerCommands();
 
         getServer().getPluginManager().registerEvents(deadPlayerService, this);
@@ -46,6 +48,7 @@ public final class EggHolderPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(kitService, this);
         getServer().getPluginManager().registerEvents(sidebarService, this);
         getServer().getPluginManager().registerEvents(endWarService, this);
+        getServer().getPluginManager().registerEvents(adminSettingsMenu, this);
 
         deadPlayerService.reloadSettings();
         eggHolderService.start();
@@ -64,6 +67,10 @@ public final class EggHolderPlugin extends JavaPlugin {
         } catch (LinkageError | RuntimeException exception) {
             getLogger().log(java.util.logging.Level.WARNING, "Could not register the PlaceholderAPI expansion", exception);
         }
+    }
+
+    public AdminSettingsMenu getAdminSettingsMenu() {
+        return adminSettingsMenu;
     }
 
     public StatsService getStatsService() {

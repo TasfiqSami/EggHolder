@@ -254,6 +254,8 @@ game:
     z: 0.5
 
 managed-end-world:
+  # Spread the map clear/paste over several ticks (about 25 ms per tick) instead of freezing the server.
+  chunked-prepare: true
   enabled: true
   # WARNING: startup preparation edits the configured End world.
   # When clear-region-first is true, blocks in the schematic bounds are removed before paste.

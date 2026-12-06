@@ -531,12 +531,12 @@ public final class EggHolderService implements Listener {
         return plugin.getConfig().getBoolean("systems.protect-dragon-egg", true);
     }
 
-    private static boolean isBundle(ItemStack stack) {
+    static boolean isBundle(ItemStack stack) {
         return stack != null && stack.getType().name().endsWith("BUNDLE");
     }
 
     /** True for any open container that is not the player's own inventory/crafting grid. */
-    private static boolean isForeignInventory(Inventory inventory) {
+    static boolean isForeignInventory(Inventory inventory) {
         if (inventory == null) {
             return false;
         }

@@ -2338,6 +2338,11 @@ public final class EndWarService implements Listener {
                 || name.endsWith("_MINECART");
     }
 
+    public boolean isFeatureEnabled(String rawId) {
+        Feature feature = Feature.fromId(rawId);
+        return feature != null && isFeatureEnabled(feature);
+    }
+
     private boolean isFeatureEnabled(Feature feature) {
         return runtimeFeatures.getOrDefault(feature, feature.defaultEnabled());
     }
