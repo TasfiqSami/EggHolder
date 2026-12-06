@@ -109,6 +109,9 @@ public final class EndWarService implements Listener {
     private long matchStartedAtMillis;
     private long portalOpenedAtMillis;
     private long nextStormAtMillis;
+    private long nextChaosAtMillis;
+    private int chaosIntervalSeconds;
+    private int chaosDurationSeconds;
     private long nextHotspotAtMillis;
     private long nextSupplyDropAtMillis;
     private long nextBridgeCollapseAtMillis;
@@ -237,6 +240,8 @@ public final class EndWarService implements Listener {
         this.noEscapeAfterSeconds = Math.max(10L, config.getLong("features.no-escape-timer.seconds", 240L));
         this.overtimeDamage = Math.max(0.0D, config.getDouble("features.overtime-win-condition.damage-per-second", 1.0D));
         this.endStormIntervalSeconds = Math.max(15, config.getInt("features.end-storm.interval-seconds", 180));
+        this.chaosIntervalSeconds = Math.max(30, config.getInt("features.chaos-events.interval-seconds", 300));
+        this.chaosDurationSeconds = Math.max(5, Math.min(300, config.getInt("features.chaos-events.duration-seconds", 30)));
         this.visualUpdateIntervalTicks = Math.max(1L, config.getLong("systems.visual-update-interval-ticks", 4L));
         this.hotspotIntervalSeconds = Math.max(15, config.getInt("features.hotspot-rotation.interval-seconds", 150));
         this.hotspotDurationSeconds = Math.max(10, config.getInt("features.hotspot-rotation.duration-seconds", 60));
@@ -430,6 +435,7 @@ public final class EndWarService implements Listener {
 
         return switch (feature) {
             case END_STORM -> triggerEndStorm(true);
+            case CHAOS_EVENTS -> triggerChaosEvent(true);
             case HOTSPOT_ROTATION -> rotateHotspot(true);
             case SUPPLY_DROPS -> triggerSupplyDrop(true);
             case AUDIENCE_TOOLS -> openAudienceVote();
@@ -523,6 +529,7 @@ public final class EndWarService implements Listener {
         panicPhaseTriggered = false;
         currentHolderId = plugin.getEggHolderService().getCurrentHolderPlayer() == null ? null : plugin.getEggHolderService().getCurrentHolderPlayer().getUniqueId();
         nextStormAtMillis = portalOpenedAtMillis + endStormIntervalSeconds * 1000L;
+        nextChaosAtMillis = portalOpenedAtMillis + chaosIntervalSeconds * 1000L;
         nextHotspotAtMillis = portalOpenedAtMillis + hotspotIntervalSeconds * 1000L;
         nextSupplyDropAtMillis = portalOpenedAtMillis + supplyDropIntervalSeconds * 1000L;
         nextBridgeCollapseAtMillis = portalOpenedAtMillis + bridgeCollapseIntervalSeconds * 1000L;
@@ -536,6 +543,7 @@ public final class EndWarService implements Listener {
             return;
         }
         matchState = MatchState.ENDED;
+        plugin.getAttributeEvents().stop();
         plugin.getStatsService().finishMatch();
         cleanupRuntimeEntities();
         restoreStartPortalArea();
@@ -1109,6 +1117,7 @@ public final class EndWarService implements Listener {
         tickPanicPhase();
         tickAntiCamp(now);
         tickStorm(now);
+        tickChaos(now);
         tickHotspot(now);
         tickSupplyDrops(now);
         tickBridgeCollapse(now);
@@ -1284,6 +1293,34 @@ public final class EndWarService implements Listener {
 
         triggerEndStorm(false);
         nextStormAtMillis = now + endStormIntervalSeconds * 1000L;
+    }
+
+    private void tickChaos(long now) {
+        if (!isFeatureEnabled(Feature.CHAOS_EVENTS) || now < nextChaosAtMillis) {
+            return;
+        }
+        triggerChaosEvent(false);
+        nextChaosAtMillis = now + chaosIntervalSeconds * 1000L;
+    }
+
+    private boolean triggerChaosEvent(boolean forced) {
+        if (endWorld == null || plugin.getAttributeEvents().isActive()) {
+            return false;
+        }
+        List<Player> targets = new ArrayList<>();
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            if (isEndWorld(player.getWorld()) && !plugin.getDeadPlayerService().isDead(player)) {
+                targets.add(player);
+            }
+        }
+        AttributeEventService.ChaosEvent[] events = AttributeEventService.ChaosEvent.values();
+        AttributeEventService.ChaosEvent event = events[java.util.concurrent.ThreadLocalRandom.current().nextInt(events.length)];
+        if (!plugin.getAttributeEvents().start(event, targets, chaosDurationSeconds)) {
+            return false;
+        }
+        String base = "chaos-" + event.id();
+        announceChatAndTitle(base, base + "-title", base + "-subtitle", Map.of("seconds", String.valueOf(chaosDurationSeconds)));
+        return true;
     }
 
     private void tickHotspot(long now) {
@@ -2654,6 +2691,7 @@ public final class EndWarService implements Listener {
 
     public enum Feature {
         END_STORM("end-storm", "features.end-storm.enabled", true),
+        CHAOS_EVENTS("chaos-events", "features.chaos-events.enabled", false),
         ANTI_CAMP_DETECTOR("anti-camp-detector", "features.anti-camp-detector.enabled", true),
         EGG_DROP_COUNTDOWN("egg-drop-countdown", "features.egg-drop-countdown.enabled", true),
         CLUTCH_STEAL_BONUS("clutch-steal-bonus", "features.clutch-steal-bonus.enabled", true),

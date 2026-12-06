@@ -299,6 +299,12 @@ features:
     # Non-lethal damage per strike (4.0 = 2 hearts, 0 disables) and slowness afterwards.
     strike-damage: 4.0
     slowness-seconds: 3
+  # Temporary attribute events (low gravity, tiny players). Off by default because they change how the match plays.
+  # Original values are always restored when the event ends, the match stops, or a player rejoins.
+  chaos-events:
+    enabled: false
+    interval-seconds: 300
+    duration-seconds: 30
   anti-camp-detector:
     enabled: true
     radius: 12.0

@@ -24,6 +24,7 @@ public final class AdminSettingsMenu implements Listener {
     private static final int STOP_SLOT = 50;
     private static final Map<String, Material> ICONS = Map.ofEntries(
             Map.entry("end-storm", Material.LIGHTNING_ROD),
+            Map.entry("chaos-events", Material.DRAGON_BREATH),
             Map.entry("anti-camp-detector", Material.CAMPFIRE),
             Map.entry("supply-drops", Material.CHEST),
             Map.entry("hotspot-rotation", Material.MAGMA_BLOCK),
@@ -36,7 +37,7 @@ public final class AdminSettingsMenu implements Listener {
             Map.entry("overtime-win-condition", Material.CLOCK),
             Map.entry("mercyless-endgame", Material.WITHER_SKELETON_SKULL)
     );
-    private static final java.util.Set<String> TRIGGERABLE = java.util.Set.of("end-storm", "hotspot-rotation", "supply-drops", "audience-tools");
+    private static final java.util.Set<String> TRIGGERABLE = java.util.Set.of("end-storm", "chaos-events", "hotspot-rotation", "supply-drops", "audience-tools");
 
     private final EggHolderPlugin plugin;
     private final EndWarService endWarService;

@@ -109,6 +109,9 @@ Important operator note:
 - End Storm now actually hurts: each strike deals non-lethal damage and brief slowness (`features.end-storm.strike-targets`, `strike-damage`, `slowness-seconds`), skips players in entry protection, and only announces when there is someone to hit.
 - Hotspot, storm, anti-camp and other timed effects no longer overwrite a stronger or longer effect, so the holder keeps their permanent speed.
 - Sponge v2 schematics load for the managed End map (previously only v3).
+- Match stats: kills, deaths, crystals and egg hold time are tracked per match and lifetime (`/endwarstats`, leaderboard, post-match summary). PlaceholderAPI placeholders are available when it is installed.
+- Map preparation runs in chunks across ticks, so `/endwar world prepare` no longer freezes the server. `/endwar settings` opens an in-game GUI to toggle features and trigger events.
+- New optional `features.chaos-events` (off by default): periodic low-gravity or tiny-player events using player attributes (1.20.5+). Original values are remembered on disk and always restored when the event ends, the match stops, or a player rejoins.
 - New update checker: on startup the plugin makes one asynchronous request to Modrinth and logs when a newer release exists. Admins with `eggholder.admin` also get a short notice when they join. It never blocks the server or prints errors if Modrinth is unreachable. Turn it off with `systems.check-for-updates: false`.
 
 ## Version 2.2.5

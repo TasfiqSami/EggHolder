@@ -16,6 +16,7 @@ public final class EggHolderPlugin extends JavaPlugin {
     private SidebarService sidebarService;
     private EndWarService endWarService;
     private StatsService statsService;
+    private AttributeEventService attributeEvents;
     private AdminSettingsMenu adminSettingsMenu;
 
     @Override
@@ -36,6 +37,9 @@ public final class EggHolderPlugin extends JavaPlugin {
         this.sidebarService = new SidebarService(this, teamService);
         this.statsService = new StatsService(this);
         this.statsService.load();
+        this.attributeEvents = new AttributeEventService(this);
+        this.attributeEvents.load();
+        getServer().getPluginManager().registerEvents(attributeEvents, this);
         this.endWarService = new EndWarService(this, teamService, kitService, sidebarService);
 
         this.adminSettingsMenu = new AdminSettingsMenu(this, endWarService);
@@ -73,12 +77,19 @@ public final class EggHolderPlugin extends JavaPlugin {
         return adminSettingsMenu;
     }
 
+    public AttributeEventService getAttributeEvents() {
+        return attributeEvents;
+    }
+
     public StatsService getStatsService() {
         return statsService;
     }
 
     @Override
     public void onDisable() {
+        if (attributeEvents != null) {
+            attributeEvents.shutdown();
+        }
         if (statsService != null) {
             statsService.save();
         }

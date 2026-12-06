@@ -131,4 +131,16 @@ class ResourceContractTest {
             throw new AssertionError("Could not parse " + name, exception);
         }
     }
+
+    @Test
+    void chaosEventMessagesExistForEveryEvent() {
+        YamlConfiguration messages = load("messages.yml");
+        for (AttributeEventService.ChaosEvent event : AttributeEventService.ChaosEvent.values()) {
+            String base = "chaos-" + event.id();
+            assertTrue(messages.isString(base), base);
+            assertTrue(messages.isString(base + "-title"), base + "-title");
+            assertTrue(messages.isString(base + "-subtitle"), base + "-subtitle");
+        }
+        assertTrue(messages.isString("chaos-ended"));
+    }
 }
