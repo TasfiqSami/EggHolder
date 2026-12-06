@@ -305,6 +305,10 @@ features:
     enabled: false
     interval-seconds: 300
     duration-seconds: 30
+  # Minecraft 1.21.6+ only: hides every player from the locator bar except the egg holder, so the bar points at the egg.
+  # Does nothing on older servers. Original values are restored when the match stops.
+  egg-locator:
+    enabled: false
   anti-camp-detector:
     enabled: true
     radius: 12.0

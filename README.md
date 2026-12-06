@@ -55,7 +55,7 @@ So even if someone does not know the event beforehand, they can think of it like
 
 ## Downloads
 
-- [GitHub release 2.3.0](https://github.com/TasfiqSami/EggHolder/releases/tag/v2.3.0) — includes `EggHolder.jar`.
+- [GitHub release 2.4.0](https://github.com/TasfiqSami/EggHolder/releases/tag/v2.4.0) — includes `EggHolder.jar`.
 - [Modrinth 2.2.3 jar](https://cdn.modrinth.com/data/jm0TqH0V/versions/MUrL8MbB/EggHolder.jar). The existing Modrinth project is still being reviewed, so its public listing may not appear in search yet.
 
 ### Server Software Compatibility
@@ -98,6 +98,12 @@ Important operator note:
 - set `prepare-on-startup: false` to defer preparation until the match starts, and set `clear-region-first: false` to overlay the schematic without clearing its bounds
 - admins can rebuild or inspect the managed map in-game with `/endwar world ...`
 
+## Version 2.4.0
+
+- New optional `features.chaos-events` (off by default): periodic low-gravity or tiny-player events using player attributes (1.20.5+). Original values are remembered on disk and always restored when the event ends, the match stops, or a player rejoins.
+- New optional `features.egg-locator` (off by default, Minecraft 1.21.6+ only): only the egg holder shows on the locator bar, so everyone's bar points at the egg. Does nothing on older servers.
+- Both can be toggled from `/endwar settings`; chaos events can also be triggered from there.
+
 ## Version 2.3.0
 
 - Fixed a console crash every visual tick on Paper 1.21.5+ caused by the hotspot `DRAGON_BREATH` particle; the particle data is now chosen for the running server version. A failing tick is logged once a minute instead of every tick.
@@ -111,7 +117,6 @@ Important operator note:
 - Sponge v2 schematics load for the managed End map (previously only v3).
 - Match stats: kills, deaths, crystals and egg hold time are tracked per match and lifetime (`/endwarstats`, leaderboard, post-match summary). PlaceholderAPI placeholders are available when it is installed.
 - Map preparation runs in chunks across ticks, so `/endwar world prepare` no longer freezes the server. `/endwar settings` opens an in-game GUI to toggle features and trigger events.
-- New optional `features.chaos-events` (off by default): periodic low-gravity or tiny-player events using player attributes (1.20.5+). Original values are remembered on disk and always restored when the event ends, the match stops, or a player rejoins.
 - New update checker: on startup the plugin makes one asynchronous request to Modrinth and logs when a newer release exists. Admins with `eggholder.admin` also get a short notice when they join. It never blocks the server or prints errors if Modrinth is unreachable. Turn it off with `systems.check-for-updates: false`.
 
 ## Version 2.2.5

@@ -110,6 +110,7 @@ public final class EndWarService implements Listener {
     private long portalOpenedAtMillis;
     private long nextStormAtMillis;
     private long nextChaosAtMillis;
+    private long nextLocatorAtMillis;
     private int chaosIntervalSeconds;
     private int chaosDurationSeconds;
     private long nextHotspotAtMillis;
@@ -1118,6 +1119,7 @@ public final class EndWarService implements Listener {
         tickAntiCamp(now);
         tickStorm(now);
         tickChaos(now);
+        tickEggLocator(now);
         tickHotspot(now);
         tickSupplyDrops(now);
         tickBridgeCollapse(now);
@@ -1293,6 +1295,26 @@ public final class EndWarService implements Listener {
 
         triggerEndStorm(false);
         nextStormAtMillis = now + endStormIntervalSeconds * 1000L;
+    }
+
+    /**
+     * Locator bar (1.21.6+): only the egg holder transmits a waypoint, so everyone's bar points at the egg.
+     * On older servers the attribute does not exist and this does nothing.
+     */
+    private void tickEggLocator(long now) {
+        if (!isFeatureEnabled(Feature.EGG_LOCATOR) || now < nextLocatorAtMillis) {
+            return;
+        }
+        nextLocatorAtMillis = now + 1000L;
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            if (!isEndWorld(player.getWorld())) {
+                plugin.getAttributeEvents().release(player, "waypoint_transmit_range");
+            } else if (player.getUniqueId().equals(currentHolderId)) {
+                plugin.getAttributeEvents().release(player, "waypoint_transmit_range");
+            } else {
+                plugin.getAttributeEvents().hold(player, "waypoint_transmit_range", 0.0D);
+            }
+        }
     }
 
     private void tickChaos(long now) {
@@ -2692,6 +2714,7 @@ public final class EndWarService implements Listener {
     public enum Feature {
         END_STORM("end-storm", "features.end-storm.enabled", true),
         CHAOS_EVENTS("chaos-events", "features.chaos-events.enabled", false),
+        EGG_LOCATOR("egg-locator", "features.egg-locator.enabled", false),
         ANTI_CAMP_DETECTOR("anti-camp-detector", "features.anti-camp-detector.enabled", true),
         EGG_DROP_COUNTDOWN("egg-drop-countdown", "features.egg-drop-countdown.enabled", true),
         CLUTCH_STEAL_BONUS("clutch-steal-bonus", "features.clutch-steal-bonus.enabled", true),

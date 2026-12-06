@@ -163,6 +163,42 @@ public final class AttributeEventService implements Listener {
         }
     }
 
+    /** Sets one attribute's base value until {@link #release} or {@link #stop}; returns false if this server lacks it. */
+    public boolean hold(Player player, String key, double value) {
+        Attribute attribute = resolve(key);
+        AttributeInstance instance = attribute == null ? null : player.getAttribute(attribute);
+        if (instance == null) {
+            return false;
+        }
+        Map<String, Double> saved = originals.computeIfAbsent(player.getUniqueId(), id -> new HashMap<>());
+        if (!saved.containsKey(key)) {
+            saved.put(key, instance.getBaseValue());
+            save();
+        }
+        if (instance.getBaseValue() != value) {
+            instance.setBaseValue(value);
+        }
+        return true;
+    }
+
+    /** Puts one held attribute back to its remembered original. */
+    public void release(Player player, String key) {
+        Map<String, Double> saved = originals.get(player.getUniqueId());
+        if (saved == null || !saved.containsKey(key)) {
+            return;
+        }
+        Attribute attribute = resolve(key);
+        AttributeInstance instance = attribute == null ? null : player.getAttribute(attribute);
+        if (instance != null) {
+            instance.setBaseValue(saved.get(key));
+        }
+        saved.remove(key);
+        if (saved.isEmpty()) {
+            originals.remove(player.getUniqueId());
+        }
+        save();
+    }
+
     static Attribute resolve(String key) {
         return Registry.ATTRIBUTE.get(NamespacedKey.minecraft(key));
     }

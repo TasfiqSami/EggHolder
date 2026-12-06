@@ -25,6 +25,7 @@ public final class AdminSettingsMenu implements Listener {
     private static final Map<String, Material> ICONS = Map.ofEntries(
             Map.entry("end-storm", Material.LIGHTNING_ROD),
             Map.entry("chaos-events", Material.DRAGON_BREATH),
+            Map.entry("egg-locator", Material.COMPASS),
             Map.entry("anti-camp-detector", Material.CAMPFIRE),
             Map.entry("supply-drops", Material.CHEST),
             Map.entry("hotspot-rotation", Material.MAGMA_BLOCK),
