@@ -11,7 +11,7 @@
     <description>Optional add-on: native Minecraft dialog forms for EggHolder (Paper 1.21.7+).</description>
 
     <properties>
-        <revision>2.5.0</revision>
+        <revision>2.5.1</revision>
         <maven.compiler.release>21</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
