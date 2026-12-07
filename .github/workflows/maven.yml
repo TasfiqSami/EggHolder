@@ -52,7 +52,7 @@ jobs:
           distribution: 'temurin'
           cache: maven
       - name: Build with Maven
-        run: mvn -B clean -Dpaper.version=${{ matrix.paper-api }} "-DargLine=-Dnet.bytebuddy.experimental=true" verify --file pom.xml
+        run: mvn -B clean "-Dpaper.version=${{ matrix.paper-api }}" "-DargLine=-Dnet.bytebuddy.experimental=true" verify --file pom.xml
 
   dialogs:
     # Optional add-on that needs the Paper 1.21.7+ Dialog API. It is a separate jar, so the main plugin is unaffected.
