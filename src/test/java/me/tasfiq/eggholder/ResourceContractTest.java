@@ -143,4 +143,25 @@ class ResourceContractTest {
         }
         assertTrue(messages.isString("chaos-ended"));
     }
+
+    @Test
+    void bundledModelBlockStatesAreValidAfterNormalising() {
+        java.util.regex.Pattern valid = java.util.regex.Pattern.compile(
+                "^[a-z0-9_]+:[a-z0-9_/]+(\\[[a-z_]+=[a-z0-9_]+(,[a-z_]+=[a-z0-9_]+)*\\])?$");
+        for (String model : new String[] {"crate", "airdrop"}) {
+            YamlConfiguration yaml = load("supply-drop-models/" + model + ".yml");
+            for (var part : yaml.getMapList("parts")) {
+                String block = SupplyDropModel.normalizeBlockState(String.valueOf(part.get("block")));
+                assertTrue(valid.matcher(block).matches(), model + ": " + block);
+            }
+        }
+    }
+
+    @Test
+    void blockStateNormalisingKeepsTheNamespaceColon() {
+        assertEquals("minecraft:iron_trapdoor[facing=east,half=bottom]",
+                SupplyDropModel.normalizeBlockState("minecraft:iron_trapdoor[facing:east,half:bottom]"));
+        assertEquals("minecraft:stone", SupplyDropModel.normalizeBlockState("minecraft:stone"));
+        assertEquals("minecraft:chest[facing=north]", SupplyDropModel.normalizeBlockState("minecraft:chest[facing=north]"));
+    }
 }

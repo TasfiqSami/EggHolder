@@ -55,7 +55,7 @@ So even if someone does not know the event beforehand, they can think of it like
 
 ## Downloads
 
-- [GitHub release 2.5.2](https://github.com/TasfiqSami/EggHolder/releases/tag/v2.5.2) — includes `EggHolder.jar`.
+- [GitHub release 2.5.3](https://github.com/TasfiqSami/EggHolder/releases/tag/v2.5.3) — includes `EggHolder.jar`.
 - [Modrinth 2.2.3 jar](https://cdn.modrinth.com/data/jm0TqH0V/versions/MUrL8MbB/EggHolder.jar). The existing Modrinth project is still being reviewed, so its public listing may not appear in search yet.
 
 ### Server Software Compatibility
@@ -97,6 +97,10 @@ Important operator note:
 - startup preparation edits the configured world; with `clear-region-first: true`, blocks inside the schematic bounds are cleared before the map is pasted
 - set `prepare-on-startup: false` to defer preparation until the match starts, and set `clear-region-first: false` to overlay the schematic without clearing its bounds
 - admins can rebuild or inspect the managed map in-game with `/endwar world ...`
+
+## Version 2.5.3
+
+- **Important fix:** 2.3.0 to 2.5.2 could fail to enable on some servers (for example Paper 1.21.11) with "Unable to load bundled supply drop model" because the crate model wrote block states as `facing:east` instead of `facing=east`. Fixed, and a model that cannot be loaded now falls back to a plain chest instead of stopping the plugin. If you are on any of those versions, update.
 
 ## Version 2.5.2
 

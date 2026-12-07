@@ -74,10 +74,16 @@ final class SupplyDropModel {
                 throw new IOException("Invalid supply drop model part");
             }
             BlockData data;
+            String blockText = normalizeBlockState(blockValue.toString());
             try {
-                data = Bukkit.createBlockData(blockValue.toString());
+                data = Bukkit.createBlockData(blockText);
             } catch (IllegalArgumentException exception) {
-                throw new IOException("Unknown block in supply drop model: " + blockValue, exception);
+                // A wrong property should not lose the whole part: fall back to the block's default state.
+                try {
+                    data = Bukkit.createBlockData(blockText.contains("[") ? blockText.substring(0, blockText.indexOf('[')) : blockText);
+                } catch (IllegalArgumentException unknown) {
+                    throw new IOException("Unknown block in supply drop model: " + blockValue, unknown);
+                }
             }
             float[] matrix = new float[16];
             for (int index = 0; index < 16; index++) {
@@ -93,6 +99,25 @@ final class SupplyDropModel {
             throw new IOException("Supply drop model contains no parts");
         }
         return new SupplyDropModel(parts, anchorValues[0], anchorValues[1], anchorValues[2]);
+    }
+
+    /**
+     * BDEngine exports write block states as {@code facing:east}; Minecraft needs {@code facing=east}.
+     * Only the part inside the brackets is changed, so the namespace colon in {@code minecraft:stone} is left alone.
+     */
+    static String normalizeBlockState(String text) {
+        String trimmed = text.trim();
+        int open = trimmed.indexOf('[');
+        if (open < 0) {
+            return trimmed;
+        }
+        return trimmed.substring(0, open) + trimmed.substring(open).replace(':', '=');
+    }
+
+    /** A single plain block, used when a bundled model cannot be loaded so the plugin can still start. */
+    static SupplyDropModel fallback() {
+        float[] identity = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1};
+        return new SupplyDropModel(List.of(new Part(Bukkit.createBlockData(org.bukkit.Material.CHEST), identity, false)), 0.5F, 0.0F, 0.5F);
     }
 
     int partCount() {

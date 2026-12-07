@@ -182,11 +182,15 @@ public final class EndWarService implements Listener {
         this.teamService = teamService;
         this.kitService = kitService;
         this.sidebarService = sidebarService;
+        SupplyDropModel model;
         try {
-            this.supplyDropModel = SupplyDropModel.load(plugin, plugin.getConfig().getString("features.supply-drops.model", SupplyDropModel.DEFAULT_MODEL));
-        } catch (java.io.IOException exception) {
-            throw new IllegalStateException("Unable to load bundled supply drop model", exception);
+            model = SupplyDropModel.load(plugin, plugin.getConfig().getString("features.supply-drops.model", SupplyDropModel.DEFAULT_MODEL));
+        } catch (java.io.IOException | RuntimeException exception) {
+            // Never stop the whole plugin over a decoration: use a plain chest and say what went wrong.
+            plugin.getLogger().log(java.util.logging.Level.WARNING, "Could not load the supply drop model; using a plain chest instead.", exception);
+            model = SupplyDropModel.fallback();
         }
+        this.supplyDropModel = model;
         this.audienceItemKey = new NamespacedKey(plugin, "audience_tool_item");
         this.trackedEggKey = new NamespacedKey(plugin, "tracked_egg");
         this.eggDropSourceKey = new NamespacedKey(plugin, "tracked_egg_source");
