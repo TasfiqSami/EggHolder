@@ -100,7 +100,7 @@ Important operator note:
 
 ## Version 2.5.0
 
-- Minecraft 26.x: the plugin now compiles and passes its unit tests against the Paper 26.1 API on JDK 25, in addition to 1.20.6 and 1.21.11. It is still built for Java 21, so it loads on both. Not yet tested in-game on 26.x. World upgrades to 26.x are one-way, so back up first.
+- Minecraft 26.x (26.1, 26.2, 26.3): the plugin now compiles and passes its unit tests against the Paper 26.1, 26.2 and 26.3 APIs on JDK 25, in addition to 1.20.6, 1.21.10 and 1.21.11. It is still built for Java 21, so it loads on both. Not yet tested in-game on 26.x. World upgrades to 26.x are one-way, so back up first.
 - CI and the release workflow check all three API versions before a release is published.
 - New optional add-on `EggHolder-Dialogs.jar` (separate download on the GitHub release; needs Paper 1.21.7+): `/endwardialog` opens the End War feature switches as a native Minecraft dialog with checkboxes. It only runs the existing `/endwar feature` command. The main plugin and older servers are unchanged; do not install the add-on below 1.21.7.
 
