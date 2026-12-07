@@ -47,6 +47,19 @@ jobs:
       - name: Build with Maven
         run: mvn -B clean -Dpaper.version=${{ matrix.paper-api }} "-DargLine=-Dnet.bytebuddy.experimental=true" verify --file pom.xml
 
+  dialogs:
+    # Optional add-on that needs the Paper 1.21.7+ Dialog API. It is a separate jar, so the main plugin is unaffected.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+      - name: Build dialogs add-on
+        run: mvn -B clean package --file dialogs/pom.xml
+
   publish:
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     needs: verify

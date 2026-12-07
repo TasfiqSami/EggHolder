@@ -1,0 +1,12 @@
+name: EggHolderDialogs
+version: ${revision}
+main: me.tasfiq.eggholder.dialogs.EggHolderDialogsPlugin
+api-version: '1.21.8'
+depend: [EggHolder]
+author: TasfiqSami
+description: Optional add-on that opens EggHolder admin settings as a native Minecraft dialog (Paper 1.21.7+).
+commands:
+  endwardialog:
+    description: Open the End War settings dialog.
+    usage: /endwardialog
+    permission: eggholder.admin
