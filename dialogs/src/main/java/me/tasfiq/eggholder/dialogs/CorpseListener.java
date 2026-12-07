@@ -238,8 +238,8 @@ final class CorpseListener implements Listener {
         }
         return switch (cause) {
             case FALL -> Pose.FALL_FLYING; // Crashed down, face first.
-            case FIRE, FIRE_TICK, LAVA, HOT_FLOOR -> Pose.CROUCHING; // Curled up.
-            case PROJECTILE, ENTITY_ATTACK, ENTITY_SWEEP_ATTACK -> Pose.CROUCHING; // Slumped.
+            case FIRE, FIRE_TICK, LAVA, HOT_FLOOR -> Pose.SNEAKING; // Curled up.
+            case PROJECTILE, ENTITY_ATTACK, ENTITY_SWEEP_ATTACK -> Pose.SNEAKING; // Slumped.
             default -> Pose.SWIMMING; // Sprawled face down.
         };
     }
