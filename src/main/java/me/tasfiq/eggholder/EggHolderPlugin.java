@@ -28,6 +28,7 @@ public final class EggHolderPlugin extends JavaPlugin {
         this.pluginConfig = PluginConfig.load(this);
         this.managedEndWorldService = new ManagedEndWorldService(this);
         this.managedEndWorldService.start();
+        DialogsBridge.enable(this);
 
         this.deadPlayerService = new DeadPlayerService(this);
         this.eggHolderService = new EggHolderService(this, deadPlayerService);
@@ -83,7 +84,6 @@ public final class EggHolderPlugin extends JavaPlugin {
 
     public StatsService getStatsService() {
         return statsService;
-        DialogsBridge.enable(this);
     }
 
     @Override
