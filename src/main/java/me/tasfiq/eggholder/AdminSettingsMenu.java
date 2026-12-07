@@ -50,7 +50,7 @@ public final class AdminSettingsMenu implements Listener {
 
     public void open(Player player) {
         Inventory inventory = Bukkit.createInventory(new Holder(player.getUniqueId()), SIZE,
-                TextUtil.component("<gradient:#A855F7:#38BDF8><bold>END WAR SETTINGS</bold></gradient>"));
+                TextUtil.component("<gradient:#7C5CFF:#19D3C5><bold>END WAR SETTINGS</bold></gradient>"));
         render(inventory);
         player.openInventory(inventory);
     }
@@ -58,10 +58,10 @@ public final class AdminSettingsMenu implements Listener {
     private void render(Inventory inventory) {
         inventory.clear();
         GuiStyle.frame(inventory);
-        inventory.setItem(4, GuiStyle.info(Material.NETHER_STAR, "<gradient:#A855F7:#38BDF8><bold>Live controls</bold></gradient>", List.of(
-                "<gray>Left-click: <white>toggle a feature",
-                "<gray>Right-click: <white>trigger it now <dark_gray>(if supported)",
-                "<dark_gray>Changes last until a reload or restart.")));
+        inventory.setItem(4, GuiStyle.info(Material.NETHER_STAR, "<gradient:#7C5CFF:#19D3C5><bold>Live controls</bold></gradient>", List.of(
+                "<#A3AEC2>Left-click: <#F1F5F9>toggle a feature",
+                "<#A3AEC2>Right-click: <#F1F5F9>trigger it now <#64748B>(if supported)",
+                "<#64748B>Changes last until a reload or restart.")));
 
         List<Integer> slots = GuiStyle.contentSlots(inventory);
         List<String> ids = new ArrayList<>(endWarService.getFeatureIds());
@@ -69,17 +69,17 @@ public final class AdminSettingsMenu implements Listener {
             String id = ids.get(index);
             boolean enabled = endWarService.isFeatureEnabled(id);
             List<String> lore = new ArrayList<>();
-            lore.add(enabled ? "<green>✔ Enabled" : "<red>✘ Disabled");
-            lore.add("<dark_gray>Left-click to " + (enabled ? "disable" : "enable"));
+            lore.add(enabled ? "<#34D399>✔ Enabled" : "<#F87171>✘ Disabled");
+            lore.add("<#64748B>Left-click to " + (enabled ? "disable" : "enable"));
             if (TRIGGERABLE.contains(id)) {
-                lore.add("<dark_gray>Right-click to trigger now");
+                lore.add("<#64748B>Right-click to trigger now");
             }
             ItemStack item = GuiStyle.info(ICONS.getOrDefault(id, enabled ? Material.LIME_DYE : Material.GRAY_DYE),
-                    (enabled ? "<green>" : "<red>") + "<bold>" + prettify(id), lore);
+                    (enabled ? "<#34D399>" : "<#F87171>") + "<bold>" + prettify(id), lore);
             inventory.setItem(slots.get(index), item);
         }
-        inventory.setItem(START_SLOT, GuiStyle.info(Material.LIME_CONCRETE, "<green><bold>Start match</bold>", List.of("<gray>Opens the portal and begins the End War.")));
-        inventory.setItem(STOP_SLOT, GuiStyle.info(Material.RED_CONCRETE, "<red><bold>Stop match</bold>", List.of("<gray>Ends the current match.")));
+        inventory.setItem(START_SLOT, GuiStyle.info(Material.LIME_CONCRETE, "<#34D399><bold>Start match</bold>", List.of("<#A3AEC2>Opens the portal and begins the End War.")));
+        inventory.setItem(STOP_SLOT, GuiStyle.info(Material.RED_CONCRETE, "<#F87171><bold>Stop match</bold>", List.of("<#A3AEC2>Ends the current match.")));
     }
 
     private static String prettify(String id) {

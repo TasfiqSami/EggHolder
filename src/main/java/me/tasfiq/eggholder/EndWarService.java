@@ -1458,7 +1458,7 @@ public final class EndWarService implements Listener {
             if (contested || capturingTeam == null) {
                 objective.resetProgress();
                 for (Player player : inRange) {
-                    player.sendActionBar(TextUtil.component("<red><bold>Crystal contested</bold> <gray>- clear the other team"));
+                    player.sendActionBar(TextUtil.component("<#F87171><bold>Crystal contested</bold> <#A3AEC2>- clear the other team"));
                 }
                 updateObjectiveLabel(objective);
                 continue;
@@ -1471,7 +1471,7 @@ public final class EndWarService implements Listener {
 
             objective.incrementProgress();
             for (Player player : inRange) {
-                player.sendActionBar(TextUtil.component("<aqua><bold>Capturing crystal</bold> <gray>" + objective.progressSeconds() + "/" + objective.captureSeconds() + "s"));
+                player.sendActionBar(TextUtil.component("<#2DD4E6><bold>Capturing crystal</bold> <#A3AEC2>" + objective.progressSeconds() + "/" + objective.captureSeconds() + "s"));
             }
             if (objective.progressSeconds() < objective.captureSeconds()) {
                 updateObjectiveLabel(objective);
@@ -1674,7 +1674,7 @@ public final class EndWarService implements Listener {
             endWorld.removePluginChunkTicket(ground.getBlockX() >> 4, ground.getBlockZ() >> 4, plugin);
             return false;
         }
-        Inventory loot = Bukkit.createInventory(new SupplyDropHolder(UUID.randomUUID()), 27, TextUtil.component("<gradient:#A855F7:#38BDF8><bold>SUPPLY DROP</bold></gradient>"));
+        Inventory loot = Bukkit.createInventory(new SupplyDropHolder(UUID.randomUUID()), 27, TextUtil.component("<gradient:#7C5CFF:#19D3C5><bold>SUPPLY DROP</bold></gradient>"));
         fillSupplyDropInventory(loot);
         activeSupplyDrop = new SupplyDrop(modelEntities, ground, loot, false, spawnY);
         announceChatAndTitle(
@@ -2188,7 +2188,7 @@ public final class EndWarService implements Listener {
         net.kyori.adventure.text.Component bar = net.kyori.adventure.text.Component.text("\u2588".repeat(filled), net.kyori.adventure.text.format.NamedTextColor.AQUA)
                 .append(net.kyori.adventure.text.Component.text("\u2588".repeat(Math.max(0, total - filled)), net.kyori.adventure.text.format.NamedTextColor.DARK_GRAY));
         label.text(net.kyori.adventure.text.Component.text()
-                .append(TextUtil.component("<gradient:#38BDF8:#A855F7><bold>END CRYSTAL</bold></gradient>"))
+                .append(TextUtil.component("<gradient:#19D3C5:#7C5CFF><bold>END CRYSTAL</bold></gradient>"))
                 .appendNewline()
                 .append(net.kyori.adventure.text.Component.text("Owner: ", net.kyori.adventure.text.format.NamedTextColor.GRAY))
                 .append(net.kyori.adventure.text.Component.text(ownerName, net.kyori.adventure.text.format.NamedTextColor.WHITE))
@@ -2200,7 +2200,7 @@ public final class EndWarService implements Listener {
     private Inventory createAudienceMenu(Player viewer) {
         Inventory inventory = Bukkit.createInventory(new AudienceMenuHolder(viewer.getUniqueId()), 27, TextUtil.component("<gradient:#F59E0B:#EC4899><bold>AUDIENCE VOTE</bold></gradient>"));
         GuiStyle.frame(inventory);
-        inventory.setItem(4, GuiStyle.info(Material.ECHO_SHARD, "<gradient:#FCD34D:#FB7185><bold>Change the match</bold></gradient>", List.of("<gray>Choose one event twist.", "<dark_gray>Your vote is private until the result.")));
+        inventory.setItem(4, GuiStyle.info(Material.ECHO_SHARD, "<gradient:#FCD34D:#FB7185><bold>Change the match</bold></gradient>", List.of("<#A3AEC2>Choose one event twist.", "<#64748B>Your vote is private until the result.")));
         int slot = 10;
         for (AudienceEffect effect : AudienceEffect.values()) {
             if (slot > 16) {

@@ -63,6 +63,7 @@ public final class DialogsModule implements CommandExecutor {
         if (plugin.getCommand("endwardialog") != null) {
             plugin.getCommand("endwardialog").setExecutor(module);
         }
+        selfTest(plugin);
         // Mannequins exist from Minecraft 1.21.9. On 1.21.7/1.21.8 the dialog still works and statues/bodies are off.
         boolean mannequins;
         try {
@@ -97,8 +98,28 @@ public final class DialogsModule implements CommandExecutor {
             player.sendMessage(Component.text("You do not have permission to do that.", NamedTextColor.RED));
             return true;
         }
-        player.showDialog(buildDialog());
+        try {
+            player.showDialog(buildDialog());
+        } catch (RuntimeException | LinkageError failure) {
+            plugin.getLogger().log(java.util.logging.Level.WARNING, "Could not open the dialog", failure);
+            player.sendMessage(Component.text("The dialog could not be opened. Use /endwar settings instead.", NamedTextColor.RED));
+        }
         return true;
+    }
+
+    /** Dialog input keys may only contain letters, digits and underscores, so feature ids like end-storm are converted. */
+    static String inputKey(String featureId) {
+        return featureId.replace('-', '_');
+    }
+
+    /** Builds the dialog once at startup so a problem shows in the log (and in CI) instead of only when an admin clicks. */
+    private static void selfTest(JavaPlugin plugin) {
+        try {
+            new DialogsModule(plugin).buildDialog();
+            plugin.getLogger().info("Dialogs ready: /endwardialog is available.");
+        } catch (RuntimeException | LinkageError failure) {
+            plugin.getLogger().log(java.util.logging.Level.WARNING, "Dialogs failed their startup self-test; /endwardialog will not work.", failure);
+        }
     }
 
     private Dialog buildDialog() {
@@ -108,7 +129,7 @@ public final class DialogsModule implements CommandExecutor {
         for (Map.Entry<String, String> feature : FEATURES.entrySet()) {
             boolean current = eggHolderConfig.getBoolean("features." + feature.getKey() + ".enabled", true);
             initial.put(feature.getKey(), current);
-            inputs.add(DialogInput.bool(feature.getKey(), Component.text(feature.getValue()))
+            inputs.add(DialogInput.bool(inputKey(feature.getKey()), Component.text(feature.getValue()))
                     .initial(current)
                     .build());
         }
@@ -122,7 +143,7 @@ public final class DialogsModule implements CommandExecutor {
                         return;
                     }
                     for (Map.Entry<String, Boolean> entry : initial.entrySet()) {
-                        Boolean wanted = view.getBoolean(entry.getKey());
+                        Boolean wanted = view.getBoolean(inputKey(entry.getKey()));
                         if (wanted != null && wanted != entry.getValue()) {
                             Bukkit.dispatchCommand(player, "endwar feature " + entry.getKey() + (wanted ? " on" : " off"));
                         }
@@ -132,10 +153,10 @@ public final class DialogsModule implements CommandExecutor {
         ActionButton cancel = ActionButton.create(Component.text("Cancel", NamedTextColor.GRAY), null, 150, null);
 
         return Dialog.create(builder -> builder.empty()
-                .base(DialogBase.builder(Component.text("End War settings"))
+                .base(DialogBase.builder(net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().deserialize("<gradient:#7C5CFF:#19D3C5><bold>END WAR SETTINGS</bold></gradient>"))
                         .body(List.of(
                                 DialogBody.item(new ItemStack(Material.DRAGON_EGG))
-                                        .description(DialogBody.plainMessage(Component.text("Tick a box to turn that feature on, untick to turn it off.")))
+                                        .description(DialogBody.plainMessage(net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().deserialize("<#A3AEC2>Tick a box to turn a feature <#34D399>on<#A3AEC2>, untick to turn it <#F87171>off<#A3AEC2>.")))
                                         .showTooltip(false)
                                         .build()))
                         .inputs(inputs)

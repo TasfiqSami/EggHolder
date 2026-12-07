@@ -1,19 +1,19 @@
 enabled: true
-file-version: 2
-# Every line accepts MiniMessage (<gradient:#A855F7:#38BDF8>, <#RRGGBB>), &#RRGGBB hex and legacy &-codes.
+file-version: 3
+# Every line accepts MiniMessage (<gradient:#7C5CFF:#19D3C5>, <#RRGGBB>), &#RRGGBB hex and legacy &-codes.
 # At most 15 lines are shown. Member lines disappear automatically when the team has fewer members.
-title: "<gradient:#A855F7:#38BDF8><bold>END WAR</bold></gradient> <dark_gray>\u2022 <red>LIVE"
+title: "<gradient:#7C5CFF:#19D3C5><bold>END WAR</bold></gradient> <#64748B>\u2022 <#F87171>LIVE"
 lines:
-  - "<dark_gray><strikethrough>                        "
-  - "<gradient:#A855F7:#38BDF8>\u25c6</gradient> <white><bold>%phase%"
-  - "<light_purple>\u2726 <gray>Egg holder <dark_gray>\u00bb <white>%holder%"
+  - "<#64748B><strikethrough>                        "
+  - "<gradient:#7C5CFF:#19D3C5>\u25c6</gradient> <#F1F5F9><bold>%phase%"
+  - "<#D58BFF>\u2726 <#A3AEC2>Egg holder <#64748B>\u00bb <#F1F5F9>%holder%"
   - " "
-  - "<gray>Kills <dark_gray>\u00bb <white>%kills%  <gray>Streak <dark_gray>\u00bb <gold>%streak%"
+  - "<#A3AEC2>Kills <#64748B>\u00bb <#F1F5F9>%kills%  <#A3AEC2>Streak <#64748B>\u00bb <#F5C451>%streak%"
   - "  "
-  - "<gray>Team <dark_gray>\u00bb %team_color%%team%"
-  - "<gray>Team kills <dark_gray>\u00bb <white>%team_kills%"
-  - "<gray>Online <dark_gray>\u00bb <white>%members_count%"
-  - "<dark_gray>\u25b8 <white>%member_1% <red>\u2764 <white>%member_1_health%"
-  - "<dark_gray>\u25b8 <white>%member_2% <red>\u2764 <white>%member_2_health%"
-  - "<dark_gray>\u25b8 <white>%member_3% <red>\u2764 <white>%member_3_health%"
-  - "<dark_gray>\u25b8 <white>%member_4% <red>\u2764 <white>%member_4_health%"
+  - "<#A3AEC2>Team <#64748B>\u00bb %team_color%%team%"
+  - "<#A3AEC2>Team kills <#64748B>\u00bb <#F1F5F9>%team_kills%"
+  - "<#A3AEC2>Online <#64748B>\u00bb <#F1F5F9>%members_count%"
+  - "<#64748B>\u25b8 <#F1F5F9>%member_1% <#F87171>\u2764 <#F1F5F9>%member_1_health%"
+  - "<#64748B>\u25b8 <#F1F5F9>%member_2% <#F87171>\u2764 <#F1F5F9>%member_2_health%"
+  - "<#64748B>\u25b8 <#F1F5F9>%member_3% <#F87171>\u2764 <#F1F5F9>%member_3_health%"
+  - "<#64748B>\u25b8 <#F1F5F9>%member_4% <#F87171>\u2764 <#F1F5F9>%member_4_health%"

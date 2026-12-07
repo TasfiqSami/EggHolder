@@ -236,7 +236,7 @@ public final class DeadPlayerService implements Listener {
             inventory.setItem(slots.get(index), createTeleportTargetItem(targets.get(index)));
         }
         if (targets.isEmpty()) {
-            inventory.setItem(13, GuiStyle.info(Material.ENDER_EYE, "<gray>No one to follow", List.of("<dark_gray>Living players will appear here.")));
+            inventory.setItem(13, GuiStyle.info(Material.ENDER_EYE, "<#A3AEC2>No one to follow", List.of("<#64748B>Living players will appear here.")));
         }
 
         return inventory;

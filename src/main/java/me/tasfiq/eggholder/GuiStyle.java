@@ -17,7 +17,7 @@ public final class GuiStyle {
     public static void frame(Inventory inventory) {
         ItemStack border = pane(Material.BLACK_STAINED_GLASS_PANE);
         ItemStack corner = pane(Material.PURPLE_STAINED_GLASS_PANE);
-        ItemStack accent = pane(Material.MAGENTA_STAINED_GLASS_PANE);
+        ItemStack accent = pane(Material.CYAN_STAINED_GLASS_PANE);
 
         int size = inventory.getSize();
         int rows = size / 9;

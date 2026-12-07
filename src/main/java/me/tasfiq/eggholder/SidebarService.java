@@ -54,7 +54,7 @@ public final class SidebarService implements Listener {
         scoreboardFile.load();
         FileConfiguration configuration = scoreboardFile.getConfiguration();
         this.enabled = configuration.getBoolean("enabled", true);
-        this.title = configuration.getString("title", "<gradient:#A855F7:#38BDF8><bold>END WAR</bold></gradient>");
+        this.title = configuration.getString("title", "<gradient:#7C5CFF:#19D3C5><bold>END WAR</bold></gradient>");
         this.lastRenderedLines.clear();
         this.lines = configuration.getStringList("lines");
         if (this.lines.isEmpty()) {

@@ -109,9 +109,9 @@ public final class KitService implements Listener {
     }
 
     public void openMenu(Player player) {
-        Inventory inventory = Bukkit.createInventory(new KitMenuHolder(player.getUniqueId()), GuiStyle.sizeForContent(kits.size()), TextUtil.component("<gradient:#A855F7:#38BDF8><bold>HUNTER LOADOUTS</bold></gradient>"));
+        Inventory inventory = Bukkit.createInventory(new KitMenuHolder(player.getUniqueId()), GuiStyle.sizeForContent(kits.size()), TextUtil.component("<gradient:#7C5CFF:#19D3C5><bold>HUNTER LOADOUTS</bold></gradient>"));
         GuiStyle.frame(inventory);
-        inventory.setItem(4, GuiStyle.info(Material.NETHER_STAR, "<gradient:#C084FC:#67E8F9><bold>Choose your loadout</bold></gradient>", List.of("<gray>Pick a role that fits your playstyle.", "<dark_gray>Your selection applies when the match begins.")));
+        inventory.setItem(4, GuiStyle.info(Material.NETHER_STAR, "<gradient:#C084FC:#67E8F9><bold>Choose your loadout</bold></gradient>", List.of("<#A3AEC2>Pick a role that fits your playstyle.", "<#64748B>Your selection applies when the match begins.")));
         List<Integer> slots = GuiStyle.contentSlots(inventory);
         int index = 0;
         for (KitDefinition kit : kits.values()) {
@@ -121,7 +121,7 @@ public final class KitService implements Listener {
             inventory.setItem(slots.get(index++), kit.toDisplayItem(kitMenuActionKey, kit.id().equals(getSelectedKitId(player))));
         }
         if (kits.isEmpty()) {
-            inventory.setItem(13, GuiStyle.info(Material.BARRIER, "<red>No loadouts available", List.of("<gray>Ask an admin to configure kits.")));
+            inventory.setItem(13, GuiStyle.info(Material.BARRIER, "<#F87171>No loadouts available", List.of("<#A3AEC2>Ask an admin to configure kits.")));
         }
         player.openInventory(inventory);
     }
@@ -408,7 +408,7 @@ public final class KitService implements Listener {
             if (meta != null) {
                 List<String> lore = new ArrayList<>(description);
                 lore.add("");
-                lore.add(selected ? "<green><bold>✓ CURRENT SELECTION</bold></green>" : "<yellow>Click to select this loadout</yellow>");
+                lore.add(selected ? "<#34D399><bold>✓ CURRENT SELECTION</bold></color>" : "<#FBD34D>Click to select this loadout</color>");
                 TextUtil.applyItemText(meta, displayName, lore);
                 meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
                 meta.getPersistentDataContainer().set(actionKey, PersistentDataType.STRING, "kit:select:" + id);

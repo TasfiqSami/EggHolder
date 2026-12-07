@@ -564,14 +564,14 @@ public final class TeamService implements Listener {
 
     private Inventory createMainMenu(Player viewer) {
         EndWarTeam team = getTeam(viewer);
-        Inventory inventory = Bukkit.createInventory(new TeamMenuHolder(viewer.getUniqueId(), TeamMenuPage.MAIN), 27, TextUtil.component("<gradient:#8B5CF6:#22D3EE><bold>TEAM LOBBY</bold></gradient>"));
+        Inventory inventory = Bukkit.createInventory(new TeamMenuHolder(viewer.getUniqueId(), TeamMenuPage.MAIN), 27, TextUtil.component("<gradient:#8B5CF6:#19D3C5><bold>TEAM LOBBY</bold></gradient>"));
         GuiStyle.frame(inventory);
-        inventory.setItem(4, createActionItem(Material.NETHER_STAR, "<gradient:#A78BFA:#67E8F9><bold>Team Hub</bold></gradient>", List.of("<gray>Build your squad before the match.", "<dark_gray>──────────────", team == null ? "<yellow>No team selected" : "<gray>Team: <white>" + team.name()), "team:none"));
+        inventory.setItem(4, createActionItem(Material.NETHER_STAR, "<gradient:#A78BFA:#67E8F9><bold>Team Hub</bold></gradient>", List.of("<#A3AEC2>Build your squad before the match.", "<#64748B>──────────────", team == null ? "<#FBD34D>No team selected" : "<#A3AEC2>Team: <#F1F5F9>" + team.name()), "team:none"));
 
         if (team == null) {
-            inventory.setItem(11, createActionItem(Material.LIME_WOOL, "<green><bold>Create Team</bold></green>", List.of("<gray>Create a team instantly.", "<gray>A unique name is generated for you."), "team:create"));
-            inventory.setItem(13, createActionItem(Material.PLAYER_HEAD, "<aqua><bold>Invitations</bold></aqua>", List.of("<gray>Review and accept team invitations."), "team:invites"));
-            inventory.setItem(15, createActionItem(Material.BOOK, "<yellow><bold>How teams work</bold></yellow>", List.of("<gray>Use <white>/team create [name]</white> to choose a name.", "<gray>Leaders can rename with <white>/team rename <name>"), "team:none"));
+            inventory.setItem(11, createActionItem(Material.LIME_WOOL, "<#34D399><bold>Create Team</bold></color>", List.of("<#A3AEC2>Create a team instantly.", "<#A3AEC2>A unique name is generated for you."), "team:create"));
+            inventory.setItem(13, createActionItem(Material.PLAYER_HEAD, "<#2DD4E6><bold>Invitations</bold></color>", List.of("<#A3AEC2>Review and accept team invitations."), "team:invites"));
+            inventory.setItem(15, createActionItem(Material.BOOK, "<#FBD34D><bold>How teams work</bold></color>", List.of("<#A3AEC2>Use <#F1F5F9>/team create [name]</color> to choose a name.", "<#A3AEC2>Leaders can rename with <#F1F5F9>/team rename <name>"), "team:none"));
             return inventory;
         }
 
@@ -589,7 +589,7 @@ public final class TeamService implements Listener {
     }
 
     private Inventory createInvitesMenu(Player viewer) {
-        Inventory inventory = Bukkit.createInventory(new TeamMenuHolder(viewer.getUniqueId(), TeamMenuPage.INVITES), 54, TextUtil.component("<gradient:#8B5CF6:#22D3EE><bold>TEAM INVITATIONS</bold></gradient>"));
+        Inventory inventory = Bukkit.createInventory(new TeamMenuHolder(viewer.getUniqueId(), TeamMenuPage.INVITES), 54, TextUtil.component("<gradient:#8B5CF6:#19D3C5><bold>TEAM INVITATIONS</bold></gradient>"));
         GuiStyle.frame(inventory);
         pruneExpiredInvites();
         Set<UUID> invites = pendingInvites.getOrDefault(viewer.getUniqueId(), Collections.emptySet());
@@ -608,15 +608,15 @@ public final class TeamService implements Listener {
             String leaderName = leader != null ? leader.getName() : "Unknown";
             inventory.setItem(slots.get(slotIndex++), createHeadAction(
                     leader,
-                    "<green><bold>Join " + team.name() + "</bold></green>",
-                    List.of("<gray>Leader: <white>" + leaderName, "<gray>Players: <white>" + team.members().size() + "/" + maxTeamSize, "", "<yellow>Click to accept"),
+                    "<#34D399><bold>Join " + team.name() + "</bold></color>",
+                    List.of("<#A3AEC2>Leader: <#F1F5F9>" + leaderName, "<#A3AEC2>Players: <#F1F5F9>" + team.members().size() + "/" + maxTeamSize, "", "<#FBD34D>Click to accept"),
                     "team:accept:" + team.id()
             ));
         }
         if (slotIndex == 0) {
-            inventory.setItem(22, createActionItem(Material.PAPER, "<gray>No invitations", List.of("<dark_gray>New team invites will appear here."), "team:none"));
+            inventory.setItem(22, createActionItem(Material.PAPER, "<#A3AEC2>No invitations", List.of("<#64748B>New team invites will appear here."), "team:none"));
         }
-        inventory.setItem(49, createActionItem(Material.ARROW, "<aqua>Back", List.of("<gray>Return to the team hub."), "team:back"));
+        inventory.setItem(49, createActionItem(Material.ARROW, "<#2DD4E6>Back", List.of("<#A3AEC2>Return to the team hub."), "team:back"));
         return inventory;
     }
 
@@ -624,21 +624,21 @@ public final class TeamService implements Listener {
         List<? extends Player> targets = Bukkit.getOnlinePlayers().stream()
                 .filter(target -> !target.equals(viewer) && !playerTeams.containsKey(target.getUniqueId()))
                 .toList();
-        Inventory inventory = Bukkit.createInventory(new TeamMenuHolder(viewer.getUniqueId(), TeamMenuPage.INVITE_PLAYERS), GuiStyle.sizeForContent(targets.size()), TextUtil.component("<gradient:#8B5CF6:#22D3EE><bold>INVITE PLAYERS</bold></gradient>"));
+        Inventory inventory = Bukkit.createInventory(new TeamMenuHolder(viewer.getUniqueId(), TeamMenuPage.INVITE_PLAYERS), GuiStyle.sizeForContent(targets.size()), TextUtil.component("<gradient:#8B5CF6:#19D3C5><bold>INVITE PLAYERS</bold></gradient>"));
         GuiStyle.frame(inventory);
         List<Integer> slots = GuiStyle.contentSlots(inventory);
         for (int index = 0; index < Math.min(targets.size(), slots.size()); index++) {
             Player target = targets.get(index);
             inventory.setItem(slots.get(index), createHeadAction(
                     target,
-                    "<light_purple><bold>Invite " + target.getName() + "</bold></light_purple>",
-                    List.of("<gray>Add this player to your squad.", "", "<yellow>Click to send an invite"), "team:invite:" + target.getUniqueId()
+                    "<#D58BFF><bold>Invite " + target.getName() + "</bold></color>",
+                    List.of("<#A3AEC2>Add this player to your squad.", "", "<#FBD34D>Click to send an invite"), "team:invite:" + target.getUniqueId()
             ));
         }
         if (targets.isEmpty()) {
-            inventory.setItem(13, createActionItem(Material.PAPER, "<gray>No players available", List.of("<dark_gray>Everyone online is already in a team."), "team:none"));
+            inventory.setItem(13, createActionItem(Material.PAPER, "<#A3AEC2>No players available", List.of("<#64748B>Everyone online is already in a team."), "team:none"));
         }
-        inventory.setItem(inventory.getSize() - 5, createActionItem(Material.ARROW, "<aqua>Back", List.of("<gray>Return to the team hub."), "team:back"));
+        inventory.setItem(inventory.getSize() - 5, createActionItem(Material.ARROW, "<#2DD4E6>Back", List.of("<#A3AEC2>Return to the team hub."), "team:back"));
         return inventory;
     }
 
