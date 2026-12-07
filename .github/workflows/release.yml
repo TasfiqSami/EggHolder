@@ -36,13 +36,15 @@ jobs:
         run: mvn -B clean -Dpaper.version=26.1.1.build.29-alpha "-DargLine=-Dnet.bytebuddy.experimental=true" verify --file pom.xml
       - name: Build release jar against Paper 1.20.6
         run: mvn -B clean verify --file pom.xml
+      - name: Build optional dialogs add-on (Paper 1.21.7+)
+        run: mvn -B clean package --file dialogs/pom.xml
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           awk -v v="## Version ${VERSION}" '$0==v{f=1;next} /^## /{f=0} f' README.md > notes.md
-          gh release create "${GITHUB_REF_NAME}" target/EggHolder.jar \
+          gh release create "${GITHUB_REF_NAME}" target/EggHolder.jar dialogs/target/EggHolder-Dialogs.jar \
             --title "EggHolder ${VERSION}" --notes-file notes.md --verify-tag
       - name: Publish to Modrinth
         env:
