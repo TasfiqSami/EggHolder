@@ -186,7 +186,8 @@ final class CorpseListener implements Listener {
             return;
         }
         event.setCancelled(true);
-        if (!plugin.getConfig().getBoolean("corpses.inspect", true)) {
+        if (event.getHand() != org.bukkit.inventory.EquipmentSlot.HAND
+                || !plugin.getConfig().getBoolean("corpses.inspect", true)) {
             return;
         }
         for (Body body : order) {
