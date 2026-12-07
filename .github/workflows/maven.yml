@@ -72,6 +72,62 @@ jobs:
           unzip -l target/EggHolder.jar | grep "me/tasfiq/eggholder/dialogs/DialogsModule.class"
           unzip -l target/EggHolder.jar | grep "me/tasfiq/eggholder/dialogs/CorpseListener.class"
 
+  smoke:
+    # Boots a real Paper server with the built jar. Unit tests cannot catch a plugin that fails while enabling.
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - mc: '1.20.6'
+            java: '21'
+          - mc: '1.21.11'
+            java: '21'
+          - mc: '26.1.2'
+            java: '25'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          java-version: |
+            21
+            ${{ matrix.java }}
+          distribution: 'temurin'
+          cache: maven
+      - name: Build the plugin jar (21 compiles it, like a release)
+        run: |
+          mvn -B clean compile --file dialogs/pom.xml
+          mvn -B clean package -DskipTests --file pom.xml
+      - name: Download Paper ${{ matrix.mc }}
+        run: |
+          mkdir -p server/plugins
+          URL=$(curl -s -H "User-Agent: EggHolder-CI/1.0 (https://github.com/TasfiqSami/EggHolder)" \
+            "https://fill.papermc.io/v3/projects/paper/versions/${{ matrix.mc }}/builds" \
+            | jq -r 'first(.[] | select(.channel == "STABLE") | .downloads."server:default".url) // first(.[] | .downloads."server:default".url) // "null"')
+          test "$URL" != "null"
+          curl -sSL -o server/paper.jar "$URL"
+          cp target/EggHolder.jar server/plugins/EggHolder.jar
+          echo "eula=true" > server/eula.txt
+          printf 'online-mode=false\nlevel-type=minecraft\\:flat\nview-distance=2\nsimulation-distance=2\nspawn-protection=0\n' > server/server.properties
+      - name: Start the server, wait for it to finish loading, then stop it
+        working-directory: server
+        run: |
+          JAVA_BIN="$JAVA_HOME_${{ matrix.java }}_X64/bin/java"
+          ( for i in $(seq 1 110); do
+              if grep -q "Done (" logs/latest.log 2>/dev/null || grep -q "Error occurred while enabling" logs/latest.log 2>/dev/null; then break; fi
+              sleep 2
+            done
+            sleep 3
+            echo stop ) | timeout 280 "$JAVA_BIN" -Xmx1500M -jar paper.jar --nogui || true
+      - name: Check the plugin enabled cleanly
+        working-directory: server
+        run: |
+          grep -n "EggHolder" logs/latest.log | head -20
+          grep -q "Enabling EggHolder" logs/latest.log
+          ! grep -q "Error occurred while enabling EggHolder" logs/latest.log
+          grep -q "Done (" logs/latest.log
+          ! grep -E "\[EggHolder\].*(SEVERE|ERROR)" logs/latest.log
+
   publish:
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     needs: verify
