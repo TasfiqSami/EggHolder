@@ -7,11 +7,11 @@
     <artifactId>eggholder-dialogs</artifactId>
     <version>${revision}</version>
     <packaging>jar</packaging>
-    <name>EggHolder Dialogs</name>
-    <description>Optional add-on: native Minecraft dialog forms for EggHolder (Paper 1.21.7+).</description>
+    <name>EggHolder Dialogs (compiled into EggHolder.jar)</name>
+    <description>Dialog, statue and dead-body code that needs Paper 1.21.7+. Not a plugin: its classes are copied into EggHolder.jar and loaded only on supported servers.</description>
 
     <properties>
-        <revision>2.5.1</revision>
+        <revision>2.5.2</revision>
         <maven.compiler.release>21</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
@@ -34,11 +34,5 @@
 
     <build>
         <finalName>EggHolder-Dialogs</finalName>
-        <resources>
-            <resource>
-                <directory>src/main/resources</directory>
-                <filtering>true</filtering>
-            </resource>
-        </resources>
     </build>
 </project>

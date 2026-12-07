@@ -83,10 +83,12 @@ public final class EggHolderPlugin extends JavaPlugin {
 
     public StatsService getStatsService() {
         return statsService;
+        DialogsBridge.enable(this);
     }
 
     @Override
     public void onDisable() {
+        DialogsBridge.disable();
         if (attributeEvents != null) {
             attributeEvents.shutdown();
         }

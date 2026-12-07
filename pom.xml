@@ -13,7 +13,7 @@
 
     <properties>
         <java.version>21</java.version>
-        <revision>2.5.1</revision>
+        <revision>2.5.2</revision>
         <maven.compiler.release>${java.version}</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <paper.version>1.20.6-R0.1-SNAPSHOT</paper.version>
@@ -77,6 +77,25 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-resources-plugin</artifactId>
                 <version>3.3.1</version>
+                <executions>
+                    <execution>
+                        <!-- Dialog/statue/dead-body classes are compiled separately against a newer Paper API (dialogs/pom.xml)
+                             and packed into this jar. If they were not built, the directory is skipped. -->
+                        <id>include-dialog-classes</id>
+                        <phase>process-classes</phase>
+                        <goals>
+                            <goal>copy-resources</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>${project.build.outputDirectory}</outputDirectory>
+                            <resources>
+                                <resource>
+                                    <directory>dialogs/target/classes</directory>
+                                </resource>
+                            </resources>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

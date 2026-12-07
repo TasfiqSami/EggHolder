@@ -1,5 +1,5 @@
 name: EggHolder
-version: 2.5.1
+version: 2.5.2
 main: me.tasfiq.eggholder.EggHolderPlugin
 api-version: '1.20.6'
 author: Tasfiq
@@ -7,6 +7,14 @@ description: End War event plugin with automatic EggHolder tracking, gear, and d
 softdepend: [PlaceholderAPI]
 
 commands:
+  endwardialog:
+    description: Open the End War settings as a native dialog (Minecraft 1.21.7+).
+    usage: /endwardialog
+    permission: eggholder.admin
+  endwarstatue:
+    description: Place or clear a champion statue (Minecraft 1.21.9+).
+    usage: /endwarstatue [player|clear]
+    permission: eggholder.admin
   eggholder:
     description: Add, remove, or reload the current EggHolder target.
     usage: /eggholder <add|remove|reload> [player]

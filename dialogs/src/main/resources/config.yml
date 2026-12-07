@@ -1,7 +1,0 @@
-# EggHolder-Dialogs add-on
-corpses:
-  # Leave a short-lived body (a Mannequin with the player's skin) where a player dies. Needs Minecraft 1.21.9+.
-  enabled: true
-  # Only bodies for deaths in The End.
-  only-in-end: true
-  lifetime-seconds: 90

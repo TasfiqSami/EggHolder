@@ -16,6 +16,7 @@ import net.kyori.adventure.text.event.ClickCallback;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
+import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.Material;
@@ -27,7 +28,7 @@ import org.bukkit.plugin.java.JavaPlugin;
  * Optional add-on for EggHolder. Shows the End War feature switches as a native dialog (Minecraft 1.21.6+, Paper 1.21.7+).
  * It only runs the existing {@code /endwar feature <id> on|off} command, so every rule EggHolder has still applies.
  */
-public final class EggHolderDialogsPlugin extends JavaPlugin {
+public final class DialogsModule implements CommandExecutor {
 
     /** Feature id -> label shown in the dialog. Ids match EggHolder's {@code features.<id>.enabled} config keys. */
     private static final Map<String, String> FEATURES = new LinkedHashMap<>();
@@ -49,12 +50,20 @@ public final class EggHolderDialogsPlugin extends JavaPlugin {
         FEATURES.put("mercyless-endgame", "Merciless endgame");
     }
 
-    private CorpseListener corpses;
+    private static CorpseListener corpses;
+    private final JavaPlugin plugin;
 
-    @Override
-    public void onEnable() {
-        saveDefaultConfig();
-        // Mannequins exist from Minecraft 1.21.9. On 1.21.7/1.21.8 the dialog still works and the statue command is disabled.
+    private DialogsModule(JavaPlugin plugin) {
+        this.plugin = plugin;
+    }
+
+    /** Called by EggHolder (by reflection) on servers that have the Dialog API (Paper 1.21.7+). */
+    public static void enable(JavaPlugin plugin) {
+        DialogsModule module = new DialogsModule(plugin);
+        if (plugin.getCommand("endwardialog") != null) {
+            plugin.getCommand("endwardialog").setExecutor(module);
+        }
+        // Mannequins exist from Minecraft 1.21.9. On 1.21.7/1.21.8 the dialog still works and statues/bodies are off.
         boolean mannequins;
         try {
             Class.forName("org.bukkit.entity.Mannequin");
@@ -63,21 +72,18 @@ public final class EggHolderDialogsPlugin extends JavaPlugin {
             mannequins = false;
         }
         if (mannequins) {
-            corpses = new CorpseListener(this);
-            getServer().getPluginManager().registerEvents(corpses, this);
-        }
-        if (getCommand("endwarstatue") != null) {
-            getCommand("endwarstatue").setExecutor(mannequins ? new StatueCommand() : (sender, command, label, args) -> {
-                sender.sendMessage(Component.text("Statues need Minecraft 1.21.9 or newer.", NamedTextColor.RED));
-                return true;
-            });
+            corpses = new CorpseListener(plugin);
+            plugin.getServer().getPluginManager().registerEvents(corpses, plugin);
+            if (plugin.getCommand("endwarstatue") != null) {
+                plugin.getCommand("endwarstatue").setExecutor(new StatueCommand());
+            }
         }
     }
 
-    @Override
-    public void onDisable() {
+    public static void disable() {
         if (corpses != null) {
             corpses.removeAll();
+            corpses = null;
         }
     }
 
@@ -96,7 +102,7 @@ public final class EggHolderDialogsPlugin extends JavaPlugin {
     }
 
     private Dialog buildDialog() {
-        FileConfiguration eggHolderConfig = Bukkit.getPluginManager().getPlugin("EggHolder").getConfig();
+        FileConfiguration eggHolderConfig = plugin.getConfig();
         Map<String, Boolean> initial = new LinkedHashMap<>();
         List<DialogInput> inputs = new ArrayList<>();
         for (Map.Entry<String, String> feature : FEATURES.entrySet()) {

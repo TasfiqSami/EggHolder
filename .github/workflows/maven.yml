@@ -64,8 +64,13 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
           cache: maven
-      - name: Build dialogs add-on
-        run: mvn -B clean package --file dialogs/pom.xml
+      - name: Compile dialog classes
+        run: mvn -B clean compile --file dialogs/pom.xml
+      - name: Build the main jar and check the dialog classes are packed into it
+        run: |
+          mvn -B clean package -DskipTests --file pom.xml
+          unzip -l target/EggHolder.jar | grep "me/tasfiq/eggholder/dialogs/DialogsModule.class"
+          unzip -l target/EggHolder.jar | grep "me/tasfiq/eggholder/dialogs/CorpseListener.class"
 
   publish:
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'

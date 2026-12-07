@@ -55,7 +55,7 @@ So even if someone does not know the event beforehand, they can think of it like
 
 ## Downloads
 
-- [GitHub release 2.5.1](https://github.com/TasfiqSami/EggHolder/releases/tag/v2.5.1) — includes `EggHolder.jar`.
+- [GitHub release 2.5.2](https://github.com/TasfiqSami/EggHolder/releases/tag/v2.5.2) — includes `EggHolder.jar`.
 - [Modrinth 2.2.3 jar](https://cdn.modrinth.com/data/jm0TqH0V/versions/MUrL8MbB/EggHolder.jar). The existing Modrinth project is still being reviewed, so its public listing may not appear in search yet.
 
 ### Server Software Compatibility
@@ -98,6 +98,11 @@ Important operator note:
 - set `prepare-on-startup: false` to defer preparation until the match starts, and set `clear-region-first: false` to overlay the schematic without clearing its bounds
 - admins can rebuild or inspect the managed map in-game with `/endwar world ...`
 
+## Version 2.5.2
+
+- The dialog settings, champion statues and dead bodies are now part of `EggHolder.jar`. There is no separate add-on any more; do not install `EggHolder-Dialogs.jar` from 2.5.0/2.5.1. On servers older than Minecraft 1.21.7 the new commands just say they are unavailable and everything else is unchanged.
+- `/endwardialog` (1.21.7+) opens the feature switches as a native dialog; `/endwarstatue [player|clear]` and the `corpses` config section (dead bodies) need 1.21.9+.
+
 ## Version 2.5.1
 
 - Same plugin as 2.5.0, plus the optional `EggHolder-Dialogs.jar` add-on on the GitHub release, and Modrinth now lists 26.2 and 26.3. See the 2.5.0 notes below for the add-on.
@@ -106,7 +111,7 @@ Important operator note:
 
 - Minecraft 26.x (26.1, 26.2, 26.3): the plugin now compiles and passes its unit tests against the Paper 26.1, 26.2 and 26.3 APIs on JDK 25, in addition to 1.20.6, 1.21.10 and 1.21.11. It is still built for Java 21, so it loads on both. Not yet tested in-game on 26.x. World upgrades to 26.x are one-way, so back up first.
 - CI and the release workflow check all three API versions before a release is published.
-- New optional add-on `EggHolder-Dialogs.jar` (separate download on the GitHub release; needs Paper 1.21.7+): `/endwardialog` opens the End War feature switches as a native Minecraft dialog with checkboxes. It only runs the existing `/endwar feature` command. The add-on also adds `/endwarstatue [player|clear]`, which places a champion statue (a Mannequin wearing that player's skin) on Minecraft 1.21.9+. It also leaves a short-lived dead body where a player dies in the End (a Mannequin with their skin, name, armour and a short cause of death, with the killing weapon stuck in the chest); configure it in the add-on's `config.yml`. The main plugin and older servers are unchanged; do not install the add-on below 1.21.7.
+- Dialog settings, champion statues and dead bodies (see 2.5.2: they now ship inside EggHolder.jar). The main plugin and older servers are unchanged; do not install the add-on below 1.21.7.
 
 ## Version 2.4.0
 

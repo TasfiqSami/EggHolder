@@ -510,3 +510,11 @@ features:
         name: "&eLast Chance"
         lore:
           - "&7One shot at surviving the chaos."
+
+# Dead bodies (Minecraft 1.21.9+; ignored on older servers).
+corpses:
+  # Leave a short-lived body (a Mannequin with the player's skin, name and armour) where a player dies.
+  enabled: true
+  # Only for deaths in The End.
+  only-in-end: true
+  lifetime-seconds: 90
