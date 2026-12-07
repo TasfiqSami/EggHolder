@@ -26,18 +26,26 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        paper-api: [ '1.20.6-R0.1-SNAPSHOT', '1.21.11-R0.1-SNAPSHOT' ]
+        include:
+          - paper-api: '1.20.6-R0.1-SNAPSHOT'
+            java: '21'
+          - paper-api: '1.21.11-R0.1-SNAPSHOT'
+            java: '21'
+          # Minecraft 26.x uses a new version scheme and needs a newer JDK to read the API jar.
+          # The plugin itself is still compiled for Java 21 (maven.compiler.release).
+          - paper-api: '26.1.1.build.29-alpha'
+            java: '25'
 
     steps:
       - uses: actions/checkout@v7
-      - name: Set up JDK 21
+      - name: Set up JDK ${{ matrix.java }}
         uses: actions/setup-java@v6
         with:
-          java-version: '21'
+          java-version: ${{ matrix.java }}
           distribution: 'temurin'
           cache: maven
       - name: Build with Maven
-        run: mvn -B clean -Dpaper.version=${{ matrix.paper-api }} verify --file pom.xml
+        run: mvn -B clean -Dpaper.version=${{ matrix.paper-api }} "-DargLine=-Dnet.bytebuddy.experimental=true" verify --file pom.xml
 
   publish:
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
