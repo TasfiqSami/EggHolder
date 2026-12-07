@@ -4,6 +4,7 @@ import io.papermc.paper.dialog.Dialog;
 import io.papermc.paper.registry.data.dialog.ActionButton;
 import io.papermc.paper.registry.data.dialog.DialogBase;
 import io.papermc.paper.registry.data.dialog.action.DialogAction;
+import io.papermc.paper.registry.data.dialog.body.DialogBody;
 import io.papermc.paper.registry.data.dialog.input.DialogInput;
 import io.papermc.paper.registry.data.dialog.type.DialogType;
 import java.util.ArrayList;
@@ -17,7 +18,9 @@ import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.Material;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /**
@@ -44,6 +47,24 @@ public final class EggHolderDialogsPlugin extends JavaPlugin {
         FEATURES.put("panic-phase", "Panic phase");
         FEATURES.put("overtime-win-condition", "Overtime");
         FEATURES.put("mercyless-endgame", "Merciless endgame");
+    }
+
+    @Override
+    public void onEnable() {
+        // Mannequins exist from Minecraft 1.21.9. On 1.21.7/1.21.8 the dialog still works and the statue command is disabled.
+        boolean mannequins;
+        try {
+            Class.forName("org.bukkit.entity.Mannequin");
+            mannequins = true;
+        } catch (ClassNotFoundException missing) {
+            mannequins = false;
+        }
+        if (getCommand("endwarstatue") != null) {
+            getCommand("endwarstatue").setExecutor(mannequins ? new StatueCommand() : (sender, command, label, args) -> {
+                sender.sendMessage(Component.text("Statues need Minecraft 1.21.9 or newer.", NamedTextColor.RED));
+                return true;
+            });
+        }
     }
 
     @Override
@@ -92,6 +113,11 @@ public final class EggHolderDialogsPlugin extends JavaPlugin {
 
         return Dialog.create(builder -> builder.empty()
                 .base(DialogBase.builder(Component.text("End War settings"))
+                        .body(List.of(
+                                DialogBody.item(new ItemStack(Material.DRAGON_EGG))
+                                        .description(DialogBody.plainMessage(Component.text("Tick a box to turn that feature on, untick to turn it off.")))
+                                        .showTooltip(false)
+                                        .build()))
                         .inputs(inputs)
                         .build())
                 .type(DialogType.confirmation(apply, cancel)));

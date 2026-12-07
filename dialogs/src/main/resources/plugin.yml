@@ -10,3 +10,7 @@ commands:
     description: Open the End War settings dialog.
     usage: /endwardialog
     permission: eggholder.admin
+  endwarstatue:
+    description: Place or clear a champion statue (Minecraft 1.21.9+).
+    usage: /endwarstatue [player|clear]
+    permission: eggholder.admin
