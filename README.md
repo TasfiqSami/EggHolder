@@ -55,7 +55,7 @@ So even if someone does not know the event beforehand, they can think of it like
 
 ## Downloads
 
-- [GitHub release 2.5.3](https://github.com/TasfiqSami/EggHolder/releases/tag/v2.5.3) — includes `EggHolder.jar`.
+- [GitHub release 2.6.0](https://github.com/TasfiqSami/EggHolder/releases/tag/v2.6.0) — includes `EggHolder.jar`.
 - [Modrinth 2.2.3 jar](https://cdn.modrinth.com/data/jm0TqH0V/versions/MUrL8MbB/EggHolder.jar). The existing Modrinth project is still being reviewed, so its public listing may not appear in search yet.
 
 ### Server Software Compatibility
@@ -97,6 +97,13 @@ Important operator note:
 - startup preparation edits the configured world; with `clear-region-first: true`, blocks inside the schematic bounds are cleared before the map is pasted
 - set `prepare-on-startup: false` to defer preparation until the match starts, and set `clear-region-first: false` to overlay the schematic without clearing its bounds
 - admins can rebuild or inspect the managed map in-game with `/endwar world ...`
+
+## Version 2.6.0
+
+- New unified hex palette for every message, GUI, lore, scoreboard and kit (MiniMessage). `messages.yml` and `scoreboard.yml` upgrade automatically (old copies are saved as `.old-vN`); delete `config.yml` and `kits.yml` to get the new styling.
+- Rebuilt dead bodies (Minecraft 1.21.9+): a Mannequin with the player's skin and armour rests on the real floor, faces away from the killer, shows a pose that matches the death, with the weapon in the chest, a blood pool, a name tag and a right-click death summary. Configure under `corpses:` in `config.yml`.
+- End crystals are snapped onto the real floor.
+- `/endwardialog` fixed and self-tested at startup.
 
 ## Version 2.5.3
 
