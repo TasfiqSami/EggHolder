@@ -599,7 +599,8 @@ public final class ManagedEndWorldService {
             }
         }
 
-        for (Location location : dragonCrystalLocations) {
+        for (Location anchor : dragonCrystalLocations) {
+            Location location = CrystalPlacement.snap(anchor);
             world.spawn(location, EnderCrystal.class, crystal -> {
                 crystal.setShowingBottom(dragonBattleShowCrystalBottom);
                 crystal.setInvulnerable(false);

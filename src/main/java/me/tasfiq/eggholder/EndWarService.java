@@ -2134,12 +2134,14 @@ public final class EndWarService implements Listener {
 
         int captureSeconds = Math.max(5, plugin.getConfig().getInt("features.end-crystal-objectives.capture-seconds", 10));
         double captureRadius = Math.max(3.0D, plugin.getConfig().getDouble("features.end-crystal-objectives.capture-radius", 8.0D));
-        for (Location location : configuredObjectiveLocations) {
+        for (Location configured : configuredObjectiveLocations) {
+            Location location = configured.clone();
             if (location.getWorld() == null) {
                 location.setWorld(endWorld);
             }
+            location = CrystalPlacement.snap(location);
 
-            for (EnderCrystal existing : endWorld.getNearbyEntities(location, 1.0D, 2.0D, 1.0D).stream()
+            for (EnderCrystal existing : endWorld.getNearbyEntities(location, 1.5D, 3.0D, 1.5D).stream()
                     .filter(EnderCrystal.class::isInstance)
                     .map(EnderCrystal.class::cast)
                     .toList()) {

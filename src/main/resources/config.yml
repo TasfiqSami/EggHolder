@@ -512,9 +512,20 @@ features:
           - "<#A3AEC2>One shot at surviving the chaos."
 
 # Dead bodies (Minecraft 1.21.9+; ignored on older servers).
+# A Mannequin with the player's skin and armour is left where they died. It rests on the real floor, faces away from the
+# killer, and is shown lying, slumped or crashed depending on how they died. Nothing is saved and nothing drops.
 corpses:
-  # Leave a short-lived body (a Mannequin with the player's skin, name and armour) where a player dies.
   enabled: true
   # Only for deaths in The End.
   only-in-end: true
-  lifetime-seconds: 90
+  lifetime-seconds: 120
+  # Oldest bodies are removed first when there are more than this.
+  max-bodies: 24
+  # Show the player's name above the body.
+  show-name: true
+  # Draw the killing weapon stuck in the chest (sword, axe, spear, trident or mace).
+  show-weapon: true
+  # Blood pool and a splash of particles.
+  blood: true
+  # Right-click a body to read who it was and how long ago they fell.
+  inspect: true
