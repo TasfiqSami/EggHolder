@@ -49,8 +49,11 @@ public final class EggHolderDialogsPlugin extends JavaPlugin {
         FEATURES.put("mercyless-endgame", "Merciless endgame");
     }
 
+    private CorpseListener corpses;
+
     @Override
     public void onEnable() {
+        saveDefaultConfig();
         // Mannequins exist from Minecraft 1.21.9. On 1.21.7/1.21.8 the dialog still works and the statue command is disabled.
         boolean mannequins;
         try {
@@ -59,11 +62,22 @@ public final class EggHolderDialogsPlugin extends JavaPlugin {
         } catch (ClassNotFoundException missing) {
             mannequins = false;
         }
+        if (mannequins) {
+            corpses = new CorpseListener(this);
+            getServer().getPluginManager().registerEvents(corpses, this);
+        }
         if (getCommand("endwarstatue") != null) {
             getCommand("endwarstatue").setExecutor(mannequins ? new StatueCommand() : (sender, command, label, args) -> {
                 sender.sendMessage(Component.text("Statues need Minecraft 1.21.9 or newer.", NamedTextColor.RED));
                 return true;
             });
+        }
+    }
+
+    @Override
+    public void onDisable() {
+        if (corpses != null) {
+            corpses.removeAll();
         }
     }
 
