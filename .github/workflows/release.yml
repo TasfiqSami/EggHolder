@@ -13,10 +13,12 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v7
-      - name: Set up JDK 21
+      - name: Set up JDK 25 and 21 (21 stays the default)
         uses: actions/setup-java@v6
         with:
-          java-version: '21'
+          java-version: |
+            25
+            21
           distribution: 'temurin'
           cache: maven
       - name: Verify tag matches pom version
@@ -28,6 +30,10 @@ jobs:
           fi
       - name: Build against Paper 1.21.11 (compatibility check)
         run: mvn -B clean -Dpaper.version=1.21.11-R0.1-SNAPSHOT verify --file pom.xml
+      - name: Build against Paper 26.1 (compatibility check, JDK 25)
+        env:
+          JAVA_HOME: ${{ env.JAVA_HOME_25_X64 }}
+        run: mvn -B clean -Dpaper.version=26.1.1.build.29-alpha "-DargLine=-Dnet.bytebuddy.experimental=true" verify --file pom.xml
       - name: Build release jar against Paper 1.20.6
         run: mvn -B clean verify --file pom.xml
       - name: Create GitHub release
@@ -52,7 +58,7 @@ jobs:
             version_number: $version,
             changelog: $changelog,
             dependencies: [],
-            game_versions: ["1.20.6","1.21","1.21.1","1.21.2","1.21.3","1.21.4","1.21.5","1.21.6","1.21.7","1.21.8","1.21.9","1.21.10","1.21.11"],
+            game_versions: ["1.20.6","1.21","1.21.1","1.21.2","1.21.3","1.21.4","1.21.5","1.21.6","1.21.7","1.21.8","1.21.9","1.21.10","1.21.11","26.1","26.1.1","26.1.2"],
             version_type: "release",
             loaders: ["paper","purpur"],
             featured: true,
