@@ -29,11 +29,18 @@ jobs:
         include:
           - paper-api: '1.20.6-R0.1-SNAPSHOT'
             java: '21'
+          - paper-api: '1.21.10-R0.1-SNAPSHOT'
+            java: '21'
           - paper-api: '1.21.11-R0.1-SNAPSHOT'
             java: '21'
           # Minecraft 26.x uses a new version scheme and needs a newer JDK to read the API jar.
           # The plugin itself is still compiled for Java 21 (maven.compiler.release).
           - paper-api: '26.1.1.build.29-alpha'
+            java: '25'
+          # Version ranges pick the newest published build of that Minecraft release.
+          - paper-api: '[26.2,26.3)'
+            java: '25'
+          - paper-api: '[26.3,26.4)'
             java: '25'
 
     steps:
