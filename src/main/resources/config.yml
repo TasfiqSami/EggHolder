@@ -521,7 +521,7 @@ corpses:
   lifetime-seconds: 120
   # Oldest bodies are removed first when there are more than this.
   max-bodies: 24
-  # Show the player's name above the body.
+  # Floating label above the body (name, cause of death, egg note).
   show-name: true
   # Draw the killing weapon stuck in the chest (sword, axe, spear, trident or mace).
   show-weapon: true
@@ -529,3 +529,5 @@ corpses:
   blood: true
   # Right-click a body to read who it was and how long ago they fell.
   inspect: true
+  # Animated death: flinch, drop into pose, weapon slam, spreading blood, soul wisps, fade-out.
+  animations: true

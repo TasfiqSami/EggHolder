@@ -55,7 +55,7 @@ So even if someone does not know the event beforehand, they can think of it like
 
 ## Downloads
 
-- [GitHub release 2.6.3](https://github.com/TasfiqSami/EggHolder/releases/tag/v2.6.3) — includes `EggHolder.jar`.
+- [GitHub release 2.7.0](https://github.com/TasfiqSami/EggHolder/releases/tag/v2.7.0) — includes `EggHolder.jar`.
 - [Modrinth 2.2.3 jar](https://cdn.modrinth.com/data/jm0TqH0V/versions/MUrL8MbB/EggHolder.jar). The existing Modrinth project is still being reviewed, so its public listing may not appear in search yet.
 
 ### Server Software Compatibility
@@ -97,6 +97,16 @@ Important operator note:
 - startup preparation edits the configured world; with `clear-region-first: true`, blocks inside the schematic bounds are cleared before the map is pasted
 - set `prepare-on-startup: false` to defer preparation until the match starts, and set `clear-region-first: false` to overlay the schematic without clearing its bounds
 - admins can rebuild or inspect the managed map in-game with `/endwar world ...`
+
+## Version 2.7.0
+
+Animated dead bodies (Minecraft 1.21.9+):
+- The body flinches standing, then drops into its death pose with a thud and dust.
+- The killing weapon plunges into the chest with an impact sound, crit sparks and blood.
+- The blood pool spreads out; a floating label (name, cause, egg note) scales in.
+- Soul wisps drift up while the body lasts; Dragon Egg carriers get a slowly spinning egg and sparkles.
+- In the last 3 seconds the blood and label shrink away before a soul-and-smoke poof.
+- Set `corpses.animations: false` for the instant, static version. Existing servers: add `animations: true` under `corpses:` (or delete `config.yml`).
 
 ## Version 2.6.3
 
