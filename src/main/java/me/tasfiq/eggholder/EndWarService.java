@@ -870,7 +870,7 @@ public final class EndWarService implements Listener {
             if (supplyDrop != null) {
                 event.setCancelled(true);
                 // PlayerInteractEvent fires once per hand; only open the drop for the main hand.
-                if (event.getHand() == EquipmentSlot.HAND) {
+                if (event.getHand() == EquipmentSlot.HAND && !plugin.getDeadPlayerService().isDead(player)) {
                     player.openInventory(supplyDrop.inventory());
                 }
                 return;
@@ -1961,12 +1961,17 @@ public final class EndWarService implements Listener {
     private void startEggDropCountdown(Location location) {
         for (int second = eggDropCountdownSeconds; second >= 1; second--) {
             int remaining = second;
-            Bukkit.getScheduler().runTaskLater(plugin, () -> announceChatAndTitle(
-                    "egg-drop-countdown",
-                    "egg-drop-title",
-                    "egg-drop-subtitle",
-                    Map.of("%seconds%", Integer.toString(remaining))
-            ), (eggDropCountdownSeconds - second) * 20L);
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                if (!isGameRunning()) {
+                    return; // Match was stopped while the countdown was pending.
+                }
+                announceChatAndTitle(
+                        "egg-drop-countdown",
+                        "egg-drop-title",
+                        "egg-drop-subtitle",
+                        Map.of("%seconds%", Integer.toString(remaining))
+                );
+            }, (eggDropCountdownSeconds - second) * 20L);
         }
     }
 

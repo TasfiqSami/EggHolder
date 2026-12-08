@@ -11,7 +11,7 @@
     <description>Dialog, statue and dead-body code that needs Paper 1.21.7+. Not a plugin: its classes are copied into EggHolder.jar and loaded only on supported servers.</description>
 
     <properties>
-        <revision>2.6.2</revision>
+        <revision>2.6.3</revision>
         <maven.compiler.release>21</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>

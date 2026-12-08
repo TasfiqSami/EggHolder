@@ -139,6 +139,9 @@ public final class AdminSettingsMenu implements Listener {
             }
             return;
         }
+        if (event.isRightClick()) {
+            return; // Right-click only triggers; it never toggles by accident.
+        }
         boolean enable = !endWarService.isFeatureEnabled(id);
         endWarService.setFeature(id, enable);
         plugin.getMessageManager().sendPrefixed(player, "endwar-feature-set", Map.of("%feature%", id, "%state%", enable ? "enabled" : "disabled"));
