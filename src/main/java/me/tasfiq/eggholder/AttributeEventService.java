@@ -77,7 +77,7 @@ public final class AttributeEventService implements Listener {
             try {
                 Map<String, Double> values = new HashMap<>();
                 for (String key : section.getKeys(false)) {
-                    values.put(key.replace('_', '.'), section.getDouble(key));
+                    values.put(key, section.getDouble(key));
                 }
                 originals.put(UUID.fromString(uuidText), values);
             } catch (IllegalArgumentException ignored) {
@@ -200,7 +200,12 @@ public final class AttributeEventService implements Listener {
     }
 
     static Attribute resolve(String key) {
-        return Registry.ATTRIBUTE.get(NamespacedKey.minecraft(key));
+        Attribute attribute = Registry.ATTRIBUTE.get(NamespacedKey.minecraft(key));
+        if (attribute == null && key.indexOf('_') > 0) {
+            // Older attribute-restore.yml files stored "generic.gravity" as "generic_gravity".
+            attribute = Registry.ATTRIBUTE.get(NamespacedKey.minecraft(key.replaceFirst("_", ".")));
+        }
+        return attribute;
     }
 
     @EventHandler

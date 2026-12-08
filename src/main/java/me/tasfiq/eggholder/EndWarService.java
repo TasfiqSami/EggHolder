@@ -555,7 +555,18 @@ public final class EndWarService implements Listener {
         restoreSpawnPlatforms();
         plugin.getEggHolderService().removeHolder(EggHolderService.RemovalReason.COMMAND, false);
         plugin.getDeadPlayerService().restoreAllEliminatedPlayers();
+        for (UUID markedId : new ArrayList<>(revengeMarkedUntil.keySet())) {
+            Player marked = Bukkit.getPlayer(markedId);
+            if (marked != null) {
+                marked.setGlowing(false);
+            }
+        }
         revengeMarkedUntil.clear();
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            kitService.clearKit(player);
+            plugin.getAttributeEvents().release(player, "waypoint_transmit_range");
+        }
+        teamService.removeOfflineTeams();
         holderDamage.clear();
         entryProtectionUntil.clear();
         landedSupplyDrops.clear();
@@ -639,7 +650,9 @@ public final class EndWarService implements Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         entryProtectionUntil.remove(event.getPlayer().getUniqueId());
-        revengeMarkedUntil.remove(event.getPlayer().getUniqueId());
+        if (revengeMarkedUntil.remove(event.getPlayer().getUniqueId()) != null) {
+            event.getPlayer().setGlowing(false);
+        }
         if (!isGameRunning()) {
             playerStats.remove(event.getPlayer().getUniqueId());
         }
@@ -1026,6 +1039,9 @@ public final class EndWarService implements Listener {
         }
 
         event.setCancelled(true);
+        if (plugin.getDeadPlayerService().isDead(event.getPlayer())) {
+            return;
+        }
         teleportPlayerToTeamSpawn(event.getPlayer());
     }
 
@@ -1345,7 +1361,7 @@ public final class EndWarService implements Listener {
             return false;
         }
         String base = "chaos-" + event.id();
-        announceChatAndTitle(base, base + "-title", base + "-subtitle", Map.of("seconds", String.valueOf(chaosDurationSeconds)));
+        announceChatAndTitle(base, base + "-title", base + "-subtitle", Map.of("%seconds%", String.valueOf(chaosDurationSeconds)));
         return true;
     }
 
@@ -1653,7 +1669,7 @@ public final class EndWarService implements Listener {
     }
 
     private boolean triggerSupplyDrop(boolean forced) {
-        if (endWorld == null || activeSupplyDrop != null) {
+        if (endWorld == null || activeSupplyDrop != null || !isGameRunning()) {
             return false;
         }
 
@@ -2059,7 +2075,9 @@ public final class EndWarService implements Listener {
             target = endCenter.clone();
         }
 
-        matchState = MatchState.RUNNING;
+        if (matchState == MatchState.PORTAL_OPEN || matchState == MatchState.LOBBY) {
+            matchState = MatchState.RUNNING;
+        }
         player.teleport(target);
         entryProtectionUntil.put(player.getUniqueId(), System.currentTimeMillis() + entryLockSeconds * 1000L);
         kitService.applySelectedKit(player);
@@ -2430,6 +2448,11 @@ public final class EndWarService implements Listener {
                 }
             }
             case NO_ESCAPE_TIMER -> noEscapeTriggered = false;
+            case EGG_LOCATOR -> {
+                for (Player player : Bukkit.getOnlinePlayers()) {
+                    plugin.getAttributeEvents().release(player, "waypoint_transmit_range");
+                }
+            }
             case PANIC_PHASE -> panicPhaseTriggered = false;
             case AUDIENCE_TOOLS -> {
                 closeAudienceVote(false);
@@ -2591,7 +2614,7 @@ public final class EndWarService implements Listener {
         return new Location(endWorld, x + 0.5D, y + 1.0D, z + 0.5D);
     }
 
-    private boolean isEndWorld(World world) {
+    public boolean isEndWorld(World world) {
         return world != null && endWorld != null && world.getName().equals(endWorld.getName());
     }
 

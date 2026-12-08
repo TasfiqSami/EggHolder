@@ -122,12 +122,23 @@ public final class DialogsModule implements CommandExecutor {
         }
     }
 
+    /** Asks the running plugin for the real on/off state (menu and command toggles are not written to config). */
+    private boolean liveState(String id, boolean fallback) {
+        try {
+            Object service = plugin.getClass().getMethod("getEndWarService").invoke(plugin);
+            Object result = service.getClass().getMethod("isFeatureEnabled", String.class).invoke(service, id);
+            return result instanceof Boolean value ? value : fallback;
+        } catch (ReflectiveOperationException | RuntimeException exception) {
+            return fallback;
+        }
+    }
+
     private Dialog buildDialog() {
         FileConfiguration eggHolderConfig = plugin.getConfig();
         Map<String, Boolean> initial = new LinkedHashMap<>();
         List<DialogInput> inputs = new ArrayList<>();
         for (Map.Entry<String, String> feature : FEATURES.entrySet()) {
-            boolean current = eggHolderConfig.getBoolean("features." + feature.getKey() + ".enabled", true);
+            boolean current = liveState(feature.getKey(), eggHolderConfig.getBoolean("features." + feature.getKey() + ".enabled", false));
             initial.put(feature.getKey(), current);
             inputs.add(DialogInput.bool(inputKey(feature.getKey()), Component.text(feature.getValue()))
                     .initial(current)

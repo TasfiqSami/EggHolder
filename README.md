@@ -55,7 +55,7 @@ So even if someone does not know the event beforehand, they can think of it like
 
 ## Downloads
 
-- [GitHub release 2.6.1](https://github.com/TasfiqSami/EggHolder/releases/tag/v2.6.1) — includes `EggHolder.jar`.
+- [GitHub release 2.6.2](https://github.com/TasfiqSami/EggHolder/releases/tag/v2.6.2) — includes `EggHolder.jar`.
 - [Modrinth 2.2.3 jar](https://cdn.modrinth.com/data/jm0TqH0V/versions/MUrL8MbB/EggHolder.jar). The existing Modrinth project is still being reviewed, so its public listing may not appear in search yet.
 
 ### Server Software Compatibility
@@ -97,6 +97,18 @@ Important operator note:
 - startup preparation edits the configured world; with `clear-region-first: true`, blocks inside the schematic bounds are cleared before the map is pasted
 - set `prepare-on-startup: false` to defer preparation until the match starts, and set `clear-region-first: false` to overlay the schematic without clearing its bounds
 - admins can rebuild or inspect the managed map in-game with `/endwar world ...`
+
+## Version 2.6.2
+
+Bug-fix release from a full code review:
+- Chaos event messages show the real seconds instead of `%seconds%`.
+- Attribute restore after a crash works for `waypoint_transmit_range`.
+- Entering the start portal no longer resets overtime/merciless, and dead players can't use it.
+- Match end now clears kit items and effects, revenge glow, locator attributes and teams with nobody online.
+- Players who were dead or holding the egg while offline are restored/cleaned when they rejoin.
+- Second deaths and lobby deaths no longer corrupt the saved dead state.
+- Supply drops can't be triggered outside a match; disabling the egg locator mid-game releases it.
+- Teleporter menu shows more than 28 players; `/endwardialog` shows the live feature state.
 
 ## Version 2.6.1
 

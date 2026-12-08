@@ -215,6 +215,21 @@ public final class KitService implements Listener {
         return false;
     }
 
+    /** Removes kit items and every kit potion effect, used when a match ends. */
+    public void clearKit(Player player) {
+        if (player == null) {
+            return;
+        }
+        stripKitItems(player);
+        for (KitDefinition kit : kits.values()) {
+            for (PotionEffectType type : kit.effectTypes()) {
+                if (type != null) {
+                    player.removePotionEffect(type);
+                }
+            }
+        }
+    }
+
     public void stripKitItems(Player player) {
         stripKitItems(player.getInventory());
         stripKitItems(player.getEnderChest());

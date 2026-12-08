@@ -239,6 +239,9 @@ public final class EggHolderService implements Listener {
         }
 
         Player player = Bukkit.getPlayer(state.uuid());
+        if (player == null || !player.isOnline()) {
+            offlineCleanup.add(state.uuid());
+        }
         if (player != null && player.isOnline()) {
             TextUtil.setPlayerListName(player, TextUtil.safePlayerListName(state.previousListName(), player.getName()));
             player.setGlowing(state.previousGlowing());
@@ -377,8 +380,26 @@ public final class EggHolderService implements Listener {
         }
     }
 
+    /** Former holders who were removed while offline; their effects and role items are stripped when they rejoin. */
+    private final java.util.Set<UUID> offlineCleanup = new java.util.HashSet<>();
+
     @EventHandler
     public void onPlayerJoin(PlayerJoinEvent event) {
+        if (offlineCleanup.remove(event.getPlayer().getUniqueId())) {
+            Player rejoined = event.getPlayer();
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                if (isHolder(rejoined)) {
+                    return;
+                }
+                rejoined.setGlowing(false);
+                if (config.isStripEffectsOnRemove()) {
+                    removeHolderEffects(rejoined);
+                }
+                if (config.isStripRoleItemsOnRemove()) {
+                    stripRoleItems(rejoined);
+                }
+            });
+        }
         if (currentHolder != null && currentHolder.bossBar() != null) {
             currentHolder.bossBar().addPlayer(event.getPlayer());
         }

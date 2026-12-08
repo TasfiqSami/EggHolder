@@ -237,7 +237,7 @@ public final class SidebarService implements Listener {
     private static boolean referencesMissingMember(String line, int memberCount) {
         java.util.regex.Matcher matcher = MEMBER_PLACEHOLDER.matcher(line);
         while (matcher.find()) {
-            if (Integer.parseInt(matcher.group(1)) > memberCount) {
+            if (matcher.group(1).length() > 4 || Integer.parseInt(matcher.group(1)) > memberCount) {
                 return true;
             }
         }

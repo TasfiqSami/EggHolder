@@ -368,6 +368,30 @@ public final class TeamService implements Listener {
         return true;
     }
 
+    /** Drops teams where nobody is online (used when a match ends so offline players do not keep getting spawn platforms). */
+    public void removeOfflineTeams() {
+        for (EndWarTeam team : new ArrayList<>(teams.values())) {
+            boolean anyOnline = false;
+            for (UUID memberId : team.members()) {
+                Player member = Bukkit.getPlayer(memberId);
+                if (member != null && member.isOnline()) {
+                    anyOnline = true;
+                    break;
+                }
+            }
+            if (anyOnline) {
+                continue;
+            }
+            for (UUID memberId : new ArrayList<>(team.members())) {
+                unregisterPlayerScoreboardTeam(memberId);
+                playerTeams.remove(memberId);
+            }
+            pendingInvites.values().forEach(invites -> invites.remove(team.id()));
+            teams.remove(team.id());
+        }
+        cleanupEmptyInvites();
+    }
+
     public boolean renameTeam(Player player, String requestedName) {
         EndWarTeam team = getTeam(player);
         if (team == null || !isLeader(player, team)) {

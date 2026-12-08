@@ -222,16 +222,24 @@ public final class DeadPlayerService implements Listener {
             }
         }
 
-        int size = GuiStyle.sizeForContent(targets.size());
+        boolean crowded = targets.size() > 28;
+        int size = crowded ? Math.min(54, ((targets.size() + 8) / 9) * 9) : GuiStyle.sizeForContent(targets.size());
 
         Inventory inventory = Bukkit.createInventory(
                 new TeleportMenuHolder(viewer.getUniqueId()),
                 size,
                 TextUtil.component(config.formatTeleporterMenuTitle())
         );
-        GuiStyle.frame(inventory);
-
-        List<Integer> slots = GuiStyle.contentSlots(inventory);
+        List<Integer> slots;
+        if (crowded) {
+            slots = new ArrayList<>();
+            for (int slot = 0; slot < size; slot++) {
+                slots.add(slot);
+            }
+        } else {
+            GuiStyle.frame(inventory);
+            slots = GuiStyle.contentSlots(inventory);
+        }
         for (int index = 0; index < Math.min(targets.size(), slots.size()); index++) {
             inventory.setItem(slots.get(index), createTeleportTargetItem(targets.get(index)));
         }
@@ -257,6 +265,12 @@ public final class DeadPlayerService implements Listener {
         }
 
         Player player = event.getPlayer();
+        if (deadPlayers.containsKey(player.getUniqueId())) {
+            return; // Already eliminated: keep the original saved state.
+        }
+        if (!plugin.getEndWarService().isEndWorld(player.getWorld())) {
+            return; // Lobby / overworld deaths are not eliminations.
+        }
         DeadPlayerState state = DeadPlayerState.fresh(player, player.getLocation().clone());
         state.capture(player);
         deadPlayers.put(player.getUniqueId(), state);
@@ -529,14 +543,18 @@ public final class DeadPlayerService implements Listener {
 
     /** Restores every online eliminated player when an event is stopped or the plugin is disabled. */
     public void restoreAllEliminatedPlayers() {
-        for (Player player : Bukkit.getOnlinePlayers()) {
-            DeadPlayerState state = deadPlayers.get(player.getUniqueId());
-            if (state != null) {
-                restoreAliveState(player, state);
+        pendingRevives.clear();
+        for (Map.Entry<UUID, DeadPlayerState> entry : deadPlayers.entrySet()) {
+            Player player = Bukkit.getPlayer(entry.getKey());
+            if (player != null && player.isOnline()) {
+                restoreAliveState(player, entry.getValue());
+            } else {
+                // Offline while dead: restore them when they next join.
+                pendingRevives.put(entry.getKey(), new PendingRevive(entry.getValue(), null));
             }
         }
         deadPlayers.clear();
-        pendingRevives.clear();
+        forfeitedEggs.clear();
         showEveryoneToEveryone();
         refreshVisibilityForAll();
     }
