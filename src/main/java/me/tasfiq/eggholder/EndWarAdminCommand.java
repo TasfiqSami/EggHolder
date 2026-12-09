@@ -48,6 +48,10 @@ public final class EndWarAdminCommand implements CommandExecutor, TabCompleter {
                 return true;
             }
             case "stop" -> {
+                if (!endWarService.isGameRunning()) {
+                    sender.sendMessage(TextUtil.component("<#A3AEC2>No match is running."));
+                    return true;
+                }
                 endWarService.stopGame();
                 plugin.getMessageManager().sendPrefixed(sender, "game-stopped-admin");
                 return true;

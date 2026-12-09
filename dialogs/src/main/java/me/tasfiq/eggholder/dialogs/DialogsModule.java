@@ -78,6 +78,11 @@ public final class DialogsModule implements CommandExecutor {
             if (plugin.getCommand("endwarstatue") != null) {
                 plugin.getCommand("endwarstatue").setExecutor(new StatueCommand());
             }
+        } else if (plugin.getCommand("endwarstatue") != null) {
+            plugin.getCommand("endwarstatue").setExecutor((sender, command, label, args) -> {
+                sender.sendMessage(net.kyori.adventure.text.Component.text("Statues need Minecraft 1.21.9 or newer."));
+                return true;
+            });
         }
     }
 
@@ -155,7 +160,7 @@ public final class DialogsModule implements CommandExecutor {
                     }
                     for (Map.Entry<String, Boolean> entry : initial.entrySet()) {
                         Boolean wanted = view.getBoolean(inputKey(entry.getKey()));
-                        if (wanted != null && wanted != entry.getValue()) {
+                        if (wanted != null && !wanted.equals(entry.getValue())) {
                             Bukkit.dispatchCommand(player, "endwar feature " + entry.getKey() + (wanted ? " on" : " off"));
                         }
                     }

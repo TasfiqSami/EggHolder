@@ -55,7 +55,7 @@ So even if someone does not know the event beforehand, they can think of it like
 
 ## Downloads
 
-- [GitHub release 2.7.1](https://github.com/TasfiqSami/EggHolder/releases/tag/v2.7.1) — includes `EggHolder.jar`.
+- [GitHub release 2.7.2](https://github.com/TasfiqSami/EggHolder/releases/tag/v2.7.2) — includes `EggHolder.jar`.
 - [Modrinth 2.2.3 jar](https://cdn.modrinth.com/data/jm0TqH0V/versions/MUrL8MbB/EggHolder.jar). The existing Modrinth project is still being reviewed, so its public listing may not appear in search yet.
 
 ### Server Software Compatibility
@@ -97,6 +97,15 @@ Important operator note:
 - startup preparation edits the configured world; with `clear-region-first: true`, blocks inside the schematic bounds are cleared before the map is pasted
 - set `prepare-on-startup: false` to defer preparation until the match starts, and set `clear-region-first: false` to overlay the schematic without clearing its bounds
 - admins can rebuild or inspect the managed map in-game with `/endwar world ...`
+
+## Version 2.7.2
+
+- `/team accept` works with team names that contain spaces.
+- `/endwar stop` says so when no match is running instead of claiming it stopped one.
+- `/endwarstatue` explains itself on Minecraft 1.21.7/1.21.8.
+- `cave_air`/`void_air` in schematics count as air.
+- The update notice strips unsafe characters from the remote version string.
+- `/endwardialog` Apply compares values correctly.
 
 ## Version 2.7.1
 

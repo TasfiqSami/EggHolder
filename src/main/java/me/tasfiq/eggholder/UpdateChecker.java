@@ -78,7 +78,7 @@ public final class UpdateChecker implements Listener {
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             if (player.isOnline()) {
                 plugin.getMessageManager().sendPrefixed(player, "update-available", Map.of(
-                        "%latest%", latest,
+                        "%latest%", latest.replaceAll("[^A-Za-z0-9._+\\-]", ""),
                         "%current%", plugin.getDescription().getVersion(),
                         "%url%", PROJECT_URL));
             }

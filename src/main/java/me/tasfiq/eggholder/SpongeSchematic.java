@@ -446,7 +446,8 @@ final class SpongeSchematic {
     }
 
     private static boolean isAirState(String state) {
-        return state == null || state.equalsIgnoreCase("minecraft:air") || state.equalsIgnoreCase("air");
+        return state == null || state.equalsIgnoreCase("minecraft:air") || state.equalsIgnoreCase("air")
+                || state.equalsIgnoreCase("minecraft:cave_air") || state.equalsIgnoreCase("minecraft:void_air");
     }
 
     private static NbtTag requireTag(Map<String, NbtTag> compound, String key) throws IOException {

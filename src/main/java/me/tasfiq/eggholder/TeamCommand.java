@@ -105,12 +105,13 @@ public final class TeamCommand implements CommandExecutor, TabCompleter {
                 plugin.getMessageManager().sendPrefixed(player, "team-locked");
                 return true;
             }
-            if (args.length != 2) {
+            if (args.length < 2) {
                 plugin.getMessageManager().sendPrefixed(player, "team-usage");
                 return true;
             }
+            String inviterOrTeam = String.join(" ", java.util.Arrays.copyOfRange(args, 1, args.length));
 
-            if (!teamService.acceptInvite(player, args[1])) {
+            if (!teamService.acceptInvite(player, inviterOrTeam)) {
                 plugin.getMessageManager().sendPrefixed(player, "team-join-failed");
                 return true;
             }
