@@ -111,7 +111,10 @@ public final class ManagedEndWorldService {
         this.targetCenterY = plugin.getConfig().getDouble("game.end-center.y", 66.0D);
         this.targetCenterZ = plugin.getConfig().getDouble("game.end-center.z", 0.5D);
         this.cachedSchematic = null;
-        this.prepared = false;
+        // Only re-paste the map after a reload when something that affects it actually changed.
+        if (!currentSignature().equals(preparedSignature)) {
+            this.prepared = false;
+        }
         this.mapBounds = null;
         this.unsupportedStatesLogged = false;
         refreshLoadedWorldContext();
@@ -234,6 +237,7 @@ public final class ManagedEndWorldService {
         this.dragonCrystalLocations = refineCrystalAnchors(toWorldLocations(placement, pedestals));
         prepareDragonBattle(world);
         this.prepared = true;
+        this.preparedSignature = currentSignature();
 
         statusMessage = "Ready in " + world.getName()
                 + " at " + endCenter.getBlockX() + " " + endCenter.getBlockY() + " " + endCenter.getBlockZ()
@@ -423,7 +427,19 @@ public final class ManagedEndWorldService {
         return placeholders;
     }
 
+    private String preparedSignature = "";
+
+    private String currentSignature() {
+        return String.join("|", String.valueOf(worldName), String.valueOf(schematicResourcePath),
+                String.valueOf(targetCenterX), String.valueOf(targetCenterY), String.valueOf(targetCenterZ),
+                String.valueOf(clearRegionFirst), String.valueOf(dragonBattleSpawnHealingCrystals),
+                String.valueOf(dragonBattleResetPreviouslyKilled), String.valueOf(dragonBattleShowCrystalBottom),
+                String.valueOf(dragonCrystalLimit), String.valueOf(dragonCrystalAnchorSearchRadius),
+                String.valueOf(usePedestalsForObjectives), String.valueOf(objectiveLocationLimit));
+    }
+
     private void refreshLoadedWorldContext() {
+        World previousWorld = this.managedWorld;
         this.managedWorld = worldName == null ? null : Bukkit.getWorld(worldName);
         this.mapBounds = null;
         if (managedWorld != null) {
@@ -436,7 +452,9 @@ public final class ManagedEndWorldService {
             dragonCrystalLocations = List.of();
             statusMessage = "World " + worldName + " is not loaded yet";
         }
-        prepared = false;
+        if (managedWorld == null || managedWorld != previousWorld) {
+            prepared = false;
+        }
     }
 
     private SpongeSchematic loadSchematic() throws IOException {

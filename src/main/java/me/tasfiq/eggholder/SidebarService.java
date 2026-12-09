@@ -159,13 +159,26 @@ public final class SidebarService implements Listener {
                 targetTeam = target.registerNewTeam(sourceTeam.getName());
             }
 
-            targetTeam.displayName(sourceTeam.displayName());
-            targetTeam.prefix(sourceTeam.prefix());
-            targetTeam.suffix(sourceTeam.suffix());
-            targetTeam.setAllowFriendlyFire(sourceTeam.allowFriendlyFire());
-            targetTeam.setCanSeeFriendlyInvisibles(sourceTeam.canSeeFriendlyInvisibles());
+            // Only touch what changed: every setter can send a packet to the viewer.
+            if (!targetTeam.displayName().equals(sourceTeam.displayName())) {
+                targetTeam.displayName(sourceTeam.displayName());
+            }
+            if (!targetTeam.prefix().equals(sourceTeam.prefix())) {
+                targetTeam.prefix(sourceTeam.prefix());
+            }
+            if (!targetTeam.suffix().equals(sourceTeam.suffix())) {
+                targetTeam.suffix(sourceTeam.suffix());
+            }
+            if (targetTeam.allowFriendlyFire() != sourceTeam.allowFriendlyFire()) {
+                targetTeam.setAllowFriendlyFire(sourceTeam.allowFriendlyFire());
+            }
+            if (targetTeam.canSeeFriendlyInvisibles() != sourceTeam.canSeeFriendlyInvisibles()) {
+                targetTeam.setCanSeeFriendlyInvisibles(sourceTeam.canSeeFriendlyInvisibles());
+            }
             for (Team.Option option : Team.Option.values()) {
-                targetTeam.setOption(option, sourceTeam.getOption(option));
+                if (targetTeam.getOption(option) != sourceTeam.getOption(option)) {
+                    targetTeam.setOption(option, sourceTeam.getOption(option));
+                }
             }
 
             for (String entry : new ArrayList<>(targetTeam.getEntries())) {
