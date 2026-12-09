@@ -85,7 +85,7 @@ public final class EndWarService implements Listener {
     private final TeamService teamService;
     private final KitService kitService;
     private final SidebarService sidebarService;
-    private final SupplyDropModel supplyDropModel;
+    private SupplyDropModel supplyDropModel = SupplyDropModel.fallback();
     private final NamespacedKey audienceItemKey;
     private final NamespacedKey trackedEggKey;
     private final NamespacedKey eggDropSourceKey;
@@ -182,15 +182,6 @@ public final class EndWarService implements Listener {
         this.teamService = teamService;
         this.kitService = kitService;
         this.sidebarService = sidebarService;
-        SupplyDropModel model;
-        try {
-            model = SupplyDropModel.load(plugin, plugin.getConfig().getString("features.supply-drops.model", SupplyDropModel.DEFAULT_MODEL));
-        } catch (java.io.IOException | RuntimeException exception) {
-            // Never stop the whole plugin over a decoration: use a plain chest and say what went wrong.
-            plugin.getLogger().log(java.util.logging.Level.WARNING, "Could not load the supply drop model; using a plain chest instead.", exception);
-            model = SupplyDropModel.fallback();
-        }
-        this.supplyDropModel = model;
         this.audienceItemKey = new NamespacedKey(plugin, "audience_tool_item");
         this.trackedEggKey = new NamespacedKey(plugin, "tracked_egg");
         this.eggDropSourceKey = new NamespacedKey(plugin, "tracked_egg_source");
@@ -226,7 +217,21 @@ public final class EndWarService implements Listener {
         matchState = MatchState.LOBBY;
     }
 
+    private SupplyDropModel loadSupplyDropModel() {
+        try {
+            return SupplyDropModel.load(plugin, plugin.getConfig().getString("features.supply-drops.model", SupplyDropModel.DEFAULT_MODEL));
+        } catch (java.io.IOException | RuntimeException exception) {
+            // Never stop the whole plugin over a decoration: use a plain chest and say what went wrong.
+            plugin.getLogger().log(java.util.logging.Level.WARNING, "Could not load the supply drop model; using a plain chest instead.", exception);
+            return SupplyDropModel.fallback();
+        }
+    }
+
     public void reload() {
+        // Swap the model only while no drop exists, so a falling or landed drop keeps the model it was built with.
+        if (activeSupplyDrop == null && landedSupplyDrops.isEmpty()) {
+            this.supplyDropModel = loadSupplyDropModel();
+        }
         FileConfiguration config = plugin.getConfig();
 
         String overworldName = config.getString("game.worlds.overworld", "world");
