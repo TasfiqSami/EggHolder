@@ -114,6 +114,9 @@ final class CorpseListener implements Listener {
         if (plugin.getConfig().getBoolean("corpses.only-in-end", true) && world.getEnvironment() != World.Environment.THE_END) {
             return;
         }
+        if (plugin.getConfig().getBoolean("corpses.only-during-match", true) && !matchRunning()) {
+            return;
+        }
         Location ground = findGround(dead.getLocation());
         if (ground == null) {
             return; // Died over the void or far from any floor: nothing sensible to show.
@@ -271,6 +274,12 @@ final class CorpseListener implements Listener {
     private void tick() {
         tickCount++;
         long now = System.currentTimeMillis();
+        if (plugin.getConfig().getBoolean("corpses.only-during-match", true) && tickCount % 5 == 0 && !matchRunning()) {
+            // The match ended: let every body fade out instead of lingering.
+            for (Body body : order) {
+                body.expiresAt = Math.min(body.expiresAt, now + 3000L);
+            }
+        }
         for (Body body : new ArrayList<>(order)) {
             if (!body.alive) {
                 continue;
@@ -461,6 +470,17 @@ final class CorpseListener implements Listener {
                 new Quaternionf(new AxisAngle4f(angle, 0, 1, 0)),
                 new Vector3f(0.55F, 0.55F, 0.55F),
                 new Quaternionf());
+    }
+
+    /** Whether an End War match is running; asks the main plugin by reflection and assumes yes if it cannot. */
+    private boolean matchRunning() {
+        try {
+            Object service = plugin.getClass().getMethod("getEndWarService").invoke(plugin);
+            Object result = service.getClass().getMethod("isGameRunning").invoke(service);
+            return !(result instanceof Boolean running) || running;
+        } catch (ReflectiveOperationException | RuntimeException exception) {
+            return true;
+        }
     }
 
     // ---- helpers ---------------------------------------------------------------------------------------------------

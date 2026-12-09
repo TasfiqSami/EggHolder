@@ -518,6 +518,8 @@ corpses:
   enabled: true
   # Only for deaths in The End.
   only-in-end: true
+  # Only while an End War match is running; bodies fade out when the match stops.
+  only-during-match: true
   lifetime-seconds: 120
   # Oldest bodies are removed first when there are more than this.
   max-bodies: 24
