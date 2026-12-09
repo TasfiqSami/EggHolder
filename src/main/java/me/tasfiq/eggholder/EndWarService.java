@@ -495,6 +495,13 @@ public final class EndWarService implements Listener {
         if (plugin.getManagedEndWorldService() != null
                 && plugin.getManagedEndWorldService().isEnabled()
                 && !plugin.getManagedEndWorldService().ensurePrepared()) {
+            if (plugin.getManagedEndWorldService().isPreparing()) {
+                for (Player admin : Bukkit.getOnlinePlayers()) {
+                    if (admin.hasPermission("eggholder.admin")) {
+                        admin.sendMessage(TextUtil.component("<#FBD34D>⚠ <#A3AEC2>The End map is still being prepared. Try <#F1F5F9>/endwar start</#F1F5F9> again in a moment."));
+                    }
+                }
+            }
             return false;
         }
 

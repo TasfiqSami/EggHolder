@@ -34,6 +34,10 @@ public final class EggHolderCommand implements CommandExecutor, TabCompleter {
         }
 
         if (args.length == 1 && args[0].equalsIgnoreCase("reload")) {
+            if (!sender.hasPermission("eggholder.admin")) {
+                plugin.getMessageManager().sendPrefixed(sender, "no-permission");
+                return true;
+            }
             try {
                 plugin.reloadPluginFiles();
                 plugin.getMessageManager().sendPrefixed(sender, "reload-success");

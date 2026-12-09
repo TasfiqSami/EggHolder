@@ -1,5 +1,6 @@
 package me.tasfiq.eggholder;
 
+import org.bukkit.Bukkit;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -38,6 +39,8 @@ public final class EggHolderPlugin extends JavaPlugin {
         this.sidebarService = new SidebarService(this, teamService);
         this.statsService = new StatsService(this);
         this.statsService.load();
+        // Periodic save so a crash mid-match does not lose lifetime stats.
+        Bukkit.getScheduler().runTaskTimer(this, () -> statsService.save(), 6000L, 6000L);
         this.attributeEvents = new AttributeEventService(this);
         this.attributeEvents.load();
         getServer().getPluginManager().registerEvents(attributeEvents, this);
