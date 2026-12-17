@@ -421,6 +421,8 @@ features:
     enabled: true
     capture-seconds: 10
     capture-radius: 8.0
+    # While a team owns a crystal, its members near it get the capture effects refreshed this often. 0 disables.
+    hold-effects-interval-seconds: 10
     capture-effects:
       list:
         - type: RESISTANCE

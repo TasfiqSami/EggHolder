@@ -55,7 +55,7 @@ So even if someone does not know the event beforehand, they can think of it like
 
 ## Downloads
 
-- [GitHub release 2.8.0](https://github.com/TasfiqSami/EggHolder/releases/tag/v2.8.0) — includes `EggHolder.jar`.
+- [GitHub release 2.8.1](https://github.com/TasfiqSami/EggHolder/releases/tag/v2.8.1) — includes `EggHolder.jar`.
 - [Modrinth 2.2.3 jar](https://cdn.modrinth.com/data/jm0TqH0V/versions/MUrL8MbB/EggHolder.jar). The existing Modrinth project is still being reviewed, so its public listing may not appear in search yet.
 
 ### Server Software Compatibility
@@ -97,6 +97,13 @@ Important operator note:
 - startup preparation edits the configured world; with `clear-region-first: true`, blocks inside the schematic bounds are cleared before the map is pasted
 - set `prepare-on-startup: false` to defer preparation until the match starts, and set `clear-region-first: false` to overlay the schematic without clearing its bounds
 - admins can rebuild or inspect the managed map in-game with `/endwar world ...`
+
+## Version 2.8.1
+
+Crystal objective flow:
+- Owning a crystal now keeps paying off: its team's members near it get the capture effects refreshed every `hold-effects-interval-seconds` (default 10; 0 disables). A crystal whose owning team no longer exists becomes neutral again.
+- The objective label uses the plugin palette, and crystals are no longer re-scanned every second when no objectives are configured.
+- Existing servers: add `hold-effects-interval-seconds` under `features.end-crystal-objectives` (defaults to 10 if missing).
 
 ## Version 2.8.0
 

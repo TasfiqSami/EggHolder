@@ -245,6 +245,7 @@ public final class EndWarService implements Listener {
         this.entryLockSeconds = Math.max(0, config.getInt("start.entry-lock-seconds", 60));
         this.teamScatterRadius = Math.max(16.0D, config.getDouble("start.team-scatter-radius", 110.0D));
         this.portalPlatformRadius = Math.max(1, config.getInt("start.spawn-platform-radius", 3));
+        this.objectiveHoldIntervalMillis = Math.max(0L, config.getLong("features.end-crystal-objectives.hold-effects-interval-seconds", 10L)) * 1000L;
         this.lastTeamStandingEnabled = config.getBoolean("features.last-team-standing.enabled", true);
         this.lastTeamStandingMinTeams = Math.max(2, config.getInt("features.last-team-standing.min-teams", 2));
         this.lastTeamStandingDelayMillis = Math.max(1, config.getLong("features.last-team-standing.end-delay-seconds", 8L)) * 1000L;
@@ -1147,7 +1148,7 @@ public final class EndWarService implements Listener {
         }
         clearExpiredRevengeMarks(now);
         tickEntryProtection(now);
-        if (isFeatureEnabled(Feature.END_CRYSTAL_OBJECTIVES) && crystalObjectives.isEmpty() && !isDragonFightActive()) {
+        if (isFeatureEnabled(Feature.END_CRYSTAL_OBJECTIVES) && crystalObjectives.isEmpty() && !configuredObjectiveLocations.isEmpty() && !isDragonFightActive()) {
             spawnObjectiveCrystals();
         }
         tickLastTeamStanding(now);
@@ -1516,6 +1517,34 @@ public final class EndWarService implements Listener {
         }
     }
 
+    private long objectiveHoldIntervalMillis = 10000L;
+
+    /** Owning a crystal keeps paying off: its team's members standing near it get the capture buff refreshed. */
+    private void applyHoldEffects(CrystalObjective objective) {
+        if (objectiveHoldIntervalMillis <= 0L || objective.ownerTeamId() == null) {
+            return;
+        }
+        long now = System.currentTimeMillis();
+        if (now - objective.lastHoldAt < objectiveHoldIntervalMillis) {
+            return;
+        }
+        TeamService.EndWarTeam owner = teamService.getTeam(objective.ownerTeamId());
+        if (owner == null) {
+            objective.setOwnerTeamId(null); // The owning team is gone: the crystal is neutral again.
+            return;
+        }
+        objective.lastHoldAt = now;
+        double range = objective.captureRadius() * 1.5D;
+        for (UUID memberId : owner.members()) {
+            Player member = Bukkit.getPlayer(memberId);
+            if (member != null && member.isOnline() && !plugin.getDeadPlayerService().isDead(member)
+                    && member.getWorld().equals(objective.captureLocation().getWorld())
+                    && member.getLocation().distanceSquared(objective.captureLocation()) <= range * range) {
+                applyPotionEffects(member, objectiveCaptureEffects);
+            }
+        }
+    }
+
     private void tickCrystalObjectives() {
         if (!isFeatureEnabled(Feature.END_CRYSTAL_OBJECTIVES) || crystalObjectives.isEmpty()) {
             return;
@@ -1529,6 +1558,7 @@ public final class EndWarService implements Listener {
                     spawnObjectiveEntities(objective);
                 }
             }
+            applyHoldEffects(objective);
             UUID capturingTeam = null;
             boolean contested = false;
             List<Player> inRange = new ArrayList<>();
@@ -2293,13 +2323,13 @@ public final class EndWarService implements Listener {
         }
         int total = objective.captureSeconds();
         int filled = Math.min(total, objective.progressSeconds());
-        net.kyori.adventure.text.Component bar = net.kyori.adventure.text.Component.text("\u2588".repeat(filled), net.kyori.adventure.text.format.NamedTextColor.AQUA)
-                .append(net.kyori.adventure.text.Component.text("\u2588".repeat(Math.max(0, total - filled)), net.kyori.adventure.text.format.NamedTextColor.DARK_GRAY));
+        net.kyori.adventure.text.Component bar = net.kyori.adventure.text.Component.text("\u2588".repeat(filled), net.kyori.adventure.text.format.TextColor.fromHexString("#2DD4E6"))
+                .append(net.kyori.adventure.text.Component.text("\u2588".repeat(Math.max(0, total - filled)), net.kyori.adventure.text.format.TextColor.fromHexString("#334155")));
         label.text(net.kyori.adventure.text.Component.text()
                 .append(TextUtil.component("<gradient:#19D3C5:#7C5CFF><bold>END CRYSTAL</bold></gradient>"))
                 .appendNewline()
-                .append(net.kyori.adventure.text.Component.text("Owner: ", net.kyori.adventure.text.format.NamedTextColor.GRAY))
-                .append(net.kyori.adventure.text.Component.text(ownerName, net.kyori.adventure.text.format.NamedTextColor.WHITE))
+                .append(net.kyori.adventure.text.Component.text("Owner: ", net.kyori.adventure.text.format.TextColor.fromHexString("#A3AEC2")))
+                .append(net.kyori.adventure.text.Component.text(ownerName, net.kyori.adventure.text.format.TextColor.fromHexString("#F1F5F9")))
                 .appendNewline()
                 .append(bar)
                 .build());
@@ -3035,6 +3065,7 @@ public final class EndWarService implements Listener {
         private UUID labelUuid;
         private UUID ownerTeamId;
         private int progressSeconds;
+        private long lastHoldAt;
 
         private CrystalObjective(Location captureLocation, double captureRadius, int captureSeconds, UUID crystalUuid) {
             this.captureLocation = captureLocation;
