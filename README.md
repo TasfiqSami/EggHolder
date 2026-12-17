@@ -55,7 +55,7 @@ So even if someone does not know the event beforehand, they can think of it like
 
 ## Downloads
 
-- [GitHub release 2.7.5](https://github.com/TasfiqSami/EggHolder/releases/tag/v2.7.5) — includes `EggHolder.jar`.
+- [GitHub release 2.8.0](https://github.com/TasfiqSami/EggHolder/releases/tag/v2.8.0) — includes `EggHolder.jar`.
 - [Modrinth 2.2.3 jar](https://cdn.modrinth.com/data/jm0TqH0V/versions/MUrL8MbB/EggHolder.jar). The existing Modrinth project is still being reviewed, so its public listing may not appear in search yet.
 
 ### Server Software Compatibility
@@ -97,6 +97,11 @@ Important operator note:
 - startup preparation edits the configured world; with `clear-region-first: true`, blocks inside the schematic bounds are cleared before the map is pasted
 - set `prepare-on-startup: false` to defer preparation until the match starts, and set `clear-region-first: false` to overlay the schematic without clearing its bounds
 - admins can rebuild or inspect the managed map in-game with `/endwar world ...`
+
+## Version 2.8.0
+
+- **Last team standing:** the match now ends by itself when only one team still has a living, online member (held for 3 seconds so a disconnect cannot end it). The winner gets a title and broadcast, and the event stops after `end-delay-seconds`. Configure under `features.last-team-standing` (needs `min-teams` teams at the start, default 2, so solo tests never end instantly). Existing servers: add the section to `config.yml`; without it the feature is on with defaults.
+- Crystal placement now logs to the console whenever an anchor had to be moved to solid ground, so you can see exactly which crystals were adjusted.
 
 ## Version 2.7.5
 

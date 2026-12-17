@@ -245,6 +245,9 @@ public final class EndWarService implements Listener {
         this.entryLockSeconds = Math.max(0, config.getInt("start.entry-lock-seconds", 60));
         this.teamScatterRadius = Math.max(16.0D, config.getDouble("start.team-scatter-radius", 110.0D));
         this.portalPlatformRadius = Math.max(1, config.getInt("start.spawn-platform-radius", 3));
+        this.lastTeamStandingEnabled = config.getBoolean("features.last-team-standing.enabled", true);
+        this.lastTeamStandingMinTeams = Math.max(2, config.getInt("features.last-team-standing.min-teams", 2));
+        this.lastTeamStandingDelayMillis = Math.max(1, config.getLong("features.last-team-standing.end-delay-seconds", 8L)) * 1000L;
         this.overtimeAfterSeconds = Math.max(30L, config.getLong("features.overtime-win-condition.seconds", 1800L));
         this.mercylessAfterSeconds = Math.max(30L, config.getLong("features.mercyless-endgame.seconds", 2400L));
         this.noEscapeAfterSeconds = Math.max(10L, config.getLong("features.no-escape-timer.seconds", 240L));
@@ -537,6 +540,9 @@ public final class EndWarService implements Listener {
         assignTeamSpawnLocations();
         spawnObjectiveCrystals();
         matchState = MatchState.PORTAL_OPEN;
+        winnerAnnounced = false;
+        lastTeamSince = 0L;
+        teamsAtMatchStart = countAliveTeams(null);
         portalOpenedAtMillis = System.currentTimeMillis();
         matchStartedAtMillis = portalOpenedAtMillis;
         holderAssignedAtMillis = 0L;
@@ -1144,6 +1150,7 @@ public final class EndWarService implements Listener {
         if (isFeatureEnabled(Feature.END_CRYSTAL_OBJECTIVES) && crystalObjectives.isEmpty() && !isDragonFightActive()) {
             spawnObjectiveCrystals();
         }
+        tickLastTeamStanding(now);
         tickOvertime(now);
         tickMercyless(now);
         tickNoEscape(now);
@@ -1203,6 +1210,70 @@ public final class EndWarService implements Listener {
 
     private void tickEntryProtection(long now) {
         entryProtectionUntil.entrySet().removeIf(entry -> entry.getValue() <= now);
+    }
+
+    // ---- last team standing -------------------------------------------------------------------------------------
+
+    private boolean lastTeamStandingEnabled = true;
+    private int lastTeamStandingMinTeams = 2;
+    private long lastTeamStandingDelayMillis = 8000L;
+    private int teamsAtMatchStart;
+    private long lastTeamSince;
+    private boolean winnerAnnounced;
+
+    private int countAliveTeams(List<TeamService.EndWarTeam> aliveOut) {
+        int alive = 0;
+        for (TeamService.EndWarTeam team : teamService.getTeams()) {
+            boolean teamAlive = false;
+            for (UUID memberId : team.members()) {
+                Player member = Bukkit.getPlayer(memberId);
+                if (member != null && member.isOnline() && !plugin.getDeadPlayerService().isDead(member)) {
+                    teamAlive = true;
+                    break;
+                }
+            }
+            if (teamAlive) {
+                alive++;
+                if (aliveOut != null) {
+                    aliveOut.add(team);
+                }
+            }
+        }
+        return alive;
+    }
+
+    /** Ends the match by itself once only one team still has a living, online member. */
+    private void tickLastTeamStanding(long now) {
+        if (!lastTeamStandingEnabled || winnerAnnounced || teamsAtMatchStart < lastTeamStandingMinTeams
+                || (matchState != MatchState.RUNNING && matchState != MatchState.OVERTIME && matchState != MatchState.MERCILESS)) {
+            return;
+        }
+        List<TeamService.EndWarTeam> alive = new ArrayList<>();
+        if (countAliveTeams(alive) != 1) {
+            lastTeamSince = 0L; // Someone was revived or rejoined: start over.
+            return;
+        }
+        if (lastTeamSince == 0L) {
+            lastTeamSince = now;
+            return;
+        }
+        if (now - lastTeamSince < 3000L) {
+            return; // Must hold for 3 seconds so a disconnect blip cannot end the match.
+        }
+        winnerAnnounced = true;
+        TeamService.EndWarTeam winner = alive.get(0);
+        net.kyori.adventure.text.Component title = TextUtil.component("<gradient:#F5C451:#FCA5A5><bold>VICTORY</bold></gradient>");
+        net.kyori.adventure.text.Component subtitle = TextUtil.component("<#F1F5F9>" + winner.name() + " <#A3AEC2>is the last team standing");
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            player.showTitle(net.kyori.adventure.title.Title.title(title, subtitle));
+        }
+        Bukkit.broadcast(TextUtil.component("<#F5C451>★ <#F1F5F9>" + winner.name() + " <#A3AEC2>wins the End War. The event ends in "
+                + (lastTeamStandingDelayMillis / 1000L) + " seconds."));
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (isGameRunning()) {
+                stopGame();
+            }
+        }, Math.max(1L, lastTeamStandingDelayMillis / 50L));
     }
 
     private void tickOvertime(long now) {

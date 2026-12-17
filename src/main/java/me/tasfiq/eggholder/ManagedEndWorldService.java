@@ -619,6 +619,12 @@ public final class ManagedEndWorldService {
 
         for (Location anchor : dragonCrystalLocations) {
             Location location = CrystalPlacement.snap(anchor);
+            if (Math.abs(location.getY() - anchor.getY()) > 0.01D || Math.abs(location.getX() - anchor.getX()) > 0.01D
+                    || Math.abs(location.getZ() - anchor.getZ()) > 0.01D) {
+                plugin.getLogger().info("Crystal anchor " + anchor.getBlockX() + "," + anchor.getBlockY() + "," + anchor.getBlockZ()
+                        + " was moved to " + location.getBlockX() + "," + location.getBlockY() + "," + location.getBlockZ()
+                        + " to sit on solid ground.");
+            }
             world.spawn(location, EnderCrystal.class, crystal -> {
                 crystal.setShowingBottom(dragonBattleShowCrystalBottom);
                 crystal.setInvulnerable(false);

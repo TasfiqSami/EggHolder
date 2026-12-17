@@ -349,6 +349,12 @@ features:
           ambient: false
           particles: true
           icon: true
+  # The match ends by itself when only one team still has a living, online member.
+  last-team-standing:
+    enabled: true
+    # Needs at least this many teams at the start, so solo test runs never end instantly.
+    min-teams: 2
+    end-delay-seconds: 8
   overtime-win-condition:
     enabled: true
     seconds: 1800
