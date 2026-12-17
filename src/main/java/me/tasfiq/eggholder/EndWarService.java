@@ -205,6 +205,7 @@ public final class EndWarService implements Listener {
         revengeMarkedUntil.clear();
         holderDamage.clear();
         landedSupplyDrops.clear();
+        supplyDropUnlockAt.clear();
         crystalObjectives.clear();
         placedEndBlocks.clear();
         teamSpawnLocations.clear();
@@ -246,6 +247,10 @@ public final class EndWarService implements Listener {
         this.teamScatterRadius = Math.max(16.0D, config.getDouble("start.team-scatter-radius", 110.0D));
         this.portalPlatformRadius = Math.max(1, config.getInt("start.spawn-platform-radius", 3));
         this.objectiveHoldIntervalMillis = Math.max(0L, config.getLong("features.end-crystal-objectives.hold-effects-interval-seconds", 10L)) * 1000L;
+        this.supplyDropRollsMin = Math.max(1, config.getInt("features.supply-drops.rolls.min", 3));
+        this.supplyDropRollsMax = Math.max(supplyDropRollsMin, config.getInt("features.supply-drops.rolls.max", 5));
+        this.supplyDropUnlockMillis = Math.max(0L, config.getLong("features.supply-drops.unlock-seconds", 15L)) * 1000L;
+        this.supplyDropBeam = config.getBoolean("features.supply-drops.beacon-beam", true);
         this.lastTeamStandingEnabled = config.getBoolean("features.last-team-standing.enabled", true);
         this.lastTeamStandingMinTeams = Math.max(2, config.getInt("features.last-team-standing.min-teams", 2));
         this.lastTeamStandingDelayMillis = Math.max(1, config.getLong("features.last-team-standing.end-delay-seconds", 8L)) * 1000L;
@@ -529,6 +534,7 @@ public final class EndWarService implements Listener {
         revengeMarkedUntil.clear();
         holderDamage.clear();
         landedSupplyDrops.clear();
+        supplyDropUnlockAt.clear();
         crystalObjectives.clear();
         placedEndBlocks.clear();
         playerStats.clear();
@@ -589,6 +595,7 @@ public final class EndWarService implements Listener {
         holderDamage.clear();
         entryProtectionUntil.clear();
         landedSupplyDrops.clear();
+        supplyDropUnlockAt.clear();
         crystalObjectives.clear();
         placedEndBlocks.clear();
         teamSpawnLocations.clear();
@@ -889,7 +896,8 @@ public final class EndWarService implements Listener {
             if (supplyDrop != null) {
                 event.setCancelled(true);
                 // PlayerInteractEvent fires once per hand; only open the drop for the main hand.
-                if (event.getHand() == EquipmentSlot.HAND && !plugin.getDeadPlayerService().isDead(player)) {
+                if (event.getHand() == EquipmentSlot.HAND && !plugin.getDeadPlayerService().isDead(player)
+                        && supplyDropUnlocked(player, supplyDrop)) {
                     player.openInventory(supplyDrop.inventory());
                 }
                 return;
@@ -1079,9 +1087,22 @@ public final class EndWarService implements Listener {
         }
         event.setCancelled(true);
         Player player = event.getPlayer();
-        if (drop.landed() && event.getHand() == EquipmentSlot.HAND && !plugin.getDeadPlayerService().isDead(player)) {
+        if (drop.landed() && event.getHand() == EquipmentSlot.HAND && !plugin.getDeadPlayerService().isDead(player)
+                && supplyDropUnlocked(player, drop)) {
             player.openInventory(drop.inventory());
         }
+    }
+
+    /** The crate stays locked for a short time after landing so teams have to commit to the fight. */
+    private boolean supplyDropUnlocked(Player player, SupplyDrop drop) {
+        Long unlockAt = supplyDropUnlockAt.get(BlockKey.of(drop.targetLocation().getBlock()));
+        if (unlockAt == null || System.currentTimeMillis() >= unlockAt) {
+            return true;
+        }
+        long left = (unlockAt - System.currentTimeMillis() + 999L) / 1000L;
+        player.sendActionBar(TextUtil.component("<#F87171>\uD83D\uDD12 <#A3AEC2>Crate unlocks in <#F1F5F9>" + left + "s"));
+        player.playSound(player.getLocation(), org.bukkit.Sound.BLOCK_CHEST_LOCKED, 0.6F, 1.0F);
+        return false;
     }
 
     private SupplyDrop findSupplyDropByEntity(UUID uuid) {
@@ -1470,7 +1491,59 @@ public final class EndWarService implements Listener {
         }
     }
 
+    /** Light beam so a crate can be spotted from across the map, plus the unlock countdown on its label. */
+    private void tickSupplyDropVisuals(long now) {
+        if (endWorld == null) {
+            return;
+        }
+        if (supplyDropBeam) {
+            if (activeSupplyDrop != null) {
+                drawBeam(activeSupplyDrop.targetLocation(), Particle.END_ROD);
+            }
+            for (SupplyDrop landed : landedSupplyDrops.values()) {
+                drawBeam(landed.targetLocation(), Particle.END_ROD);
+            }
+        }
+        for (Map.Entry<BlockKey, SupplyDrop> entry : new ArrayList<>(landedSupplyDrops.entrySet())) {
+            Long unlockAt = supplyDropUnlockAt.get(entry.getKey());
+            if (unlockAt == null) {
+                continue;
+            }
+            TextDisplay label = null;
+            for (UUID id : entry.getValue().displayUuids()) {
+                if (Bukkit.getEntity(id) instanceof TextDisplay found) {
+                    label = found;
+                    break;
+                }
+            }
+            if (now >= unlockAt) {
+                supplyDropUnlockAt.remove(entry.getKey());
+                if (label != null) {
+                    label.text(TextUtil.component(plugin.getMessageManager().raw("supply-drop-label")));
+                }
+                Location at = entry.getValue().targetLocation();
+                endWorld.playSound(at, org.bukkit.Sound.BLOCK_CHEST_OPEN, 1.2F, 0.8F);
+                endWorld.spawnParticle(Particle.TOTEM_OF_UNDYING, at.clone().add(0.0D, 1.0D, 0.0D), 30, 0.5D, 0.5D, 0.5D, 0.3D);
+                Bukkit.broadcast(TextUtil.component("<gradient:#7C5CFF:#19D3C5><bold>Supply crate unlocked</bold></gradient> <#A3AEC2>at <#F1F5F9>"
+                        + at.getBlockX() + " " + at.getBlockY() + " " + at.getBlockZ() + "<#A3AEC2>. Go!"));
+            } else if (label != null) {
+                long left = (unlockAt - now + 999L) / 1000L;
+                label.text(TextUtil.component("<gradient:#7C5CFF:#19D3C5><bold>SUPPLY DROP</bold></gradient>\n<#F87171>\uD83D\uDD12 <#A3AEC2>Unlocks in <#F1F5F9>" + left + "s"));
+            }
+        }
+    }
+
+    private void drawBeam(Location base, Particle particle) {
+        if (base == null || base.getWorld() == null) {
+            return;
+        }
+        for (double dy = 1.0D; dy <= 28.0D; dy += 1.5D) {
+            endWorld.spawnParticle(particle, base.getX(), base.getY() + dy, base.getZ(), 1, 0.0D, 0.0D, 0.0D, 0.0D, null, true);
+        }
+    }
+
     private void tickSupplyDrops(long now) {
+        tickSupplyDropVisuals(now);
         if (isFeatureEnabled(Feature.SUPPLY_DROPS) && activeSupplyDrop == null && now >= nextSupplyDropAtMillis) {
             triggerSupplyDrop(false);
             nextSupplyDropAtMillis = now + supplyDropIntervalSeconds * 1000L;
@@ -1518,6 +1591,11 @@ public final class EndWarService implements Listener {
     }
 
     private long objectiveHoldIntervalMillis = 10000L;
+    private int supplyDropRollsMin = 3;
+    private int supplyDropRollsMax = 5;
+    private long supplyDropUnlockMillis = 15000L;
+    private boolean supplyDropBeam = true;
+    private final Map<BlockKey, Long> supplyDropUnlockAt = new HashMap<>();
 
     /** Owning a crystal keeps paying off: its team's members standing near it get the capture buff refreshed. */
     private void applyHoldEffects(CrystalObjective objective) {
@@ -1963,6 +2041,15 @@ public final class EndWarService implements Listener {
             plugin.getLogger().log(java.util.logging.Level.FINE, "Could not spawn the supply drop label", exception);
         }
         endWorld.spawnParticle(Particle.END_ROD, origin.clone().add(0.0D, 1.0D, 0.0D), 40, 0.6D, 0.6D, 0.6D, 0.05D);
+        endWorld.strikeLightningEffect(origin);
+        endWorld.playSound(origin, org.bukkit.Sound.ENTITY_GENERIC_EXPLODE, 1.0F, 0.7F);
+        for (int step = 0; step < 24; step++) { // expanding dust ring
+            double angle = step * Math.PI / 12.0D;
+            endWorld.spawnParticle(Particle.CLOUD, origin.clone().add(Math.cos(angle) * 2.5D, 0.2D, Math.sin(angle) * 2.5D), 2, 0.1D, 0.05D, 0.1D, 0.02D);
+        }
+        if (supplyDropUnlockMillis > 0L) {
+            supplyDropUnlockAt.put(BlockKey.of(block), System.currentTimeMillis() + supplyDropUnlockMillis);
+        }
         SupplyDrop landed = drop.withDisplays(List.copyOf(remaining)).withLanded(true);
         landedSupplyDrops.put(BlockKey.of(block), landed);
         activeSupplyDrop = null;
@@ -1986,8 +2073,28 @@ public final class EndWarService implements Listener {
     private void fillSupplyDropInventory(Inventory inventory) {
         // Only real loot goes in: decoration items could be taken and would keep the drop from ever emptying.
         inventory.clear();
-        List<ConfiguredItem> items = new ArrayList<>(supplyDropLoot);
-        Collections.shuffle(items);
+        List<ConfiguredItem> pool = new ArrayList<>(supplyDropLoot);
+        List<ConfiguredItem> items = new ArrayList<>();
+        int rolls = supplyDropRollsMin >= supplyDropRollsMax ? supplyDropRollsMin
+                : ThreadLocalRandom.current().nextInt(supplyDropRollsMin, supplyDropRollsMax + 1);
+        // Weighted draw without replacement: rarer items (low weight) show up less often.
+        while (items.size() < rolls && !pool.isEmpty()) {
+            double total = 0.0D;
+            for (ConfiguredItem candidate : pool) {
+                total += candidate.weight();
+            }
+            double pick = ThreadLocalRandom.current().nextDouble(total);
+            ConfiguredItem chosen = pool.get(pool.size() - 1);
+            for (ConfiguredItem candidate : pool) {
+                pick -= candidate.weight();
+                if (pick < 0.0D) {
+                    chosen = candidate;
+                    break;
+                }
+            }
+            pool.remove(chosen);
+            items.add(chosen);
+        }
         List<Integer> slots = new ArrayList<>();
         for (int slot = 0; slot < inventory.getSize(); slot++) {
             slots.add(slot);
@@ -2587,6 +2694,7 @@ public final class EndWarService implements Listener {
                     clearSupplyDrop(drop);
                 }
                 landedSupplyDrops.clear();
+                supplyDropUnlockAt.clear();
             }
             default -> {
             }
@@ -3182,9 +3290,10 @@ public final class EndWarService implements Listener {
         }
     }
 
-    private record ConfiguredItem(Material material, int amount, String name, List<String> lore, Map<Enchantment, Integer> enchants) {
+    private record ConfiguredItem(Material material, int amount, int maxAmount, double weight, String name, List<String> lore, Map<Enchantment, Integer> enchants) {
         private ItemStack createStack() {
-            ItemStack stack = new ItemStack(material, amount);
+            int count = maxAmount > amount ? ThreadLocalRandom.current().nextInt(amount, maxAmount + 1) : amount;
+            ItemStack stack = new ItemStack(material, Math.min(count, material.getMaxStackSize()));
             ItemMeta meta = stack.getItemMeta();
             if (meta != null) {
                 TextUtil.applyItemText(meta, name, lore);
@@ -3215,6 +3324,8 @@ public final class EndWarService implements Listener {
             return new ConfiguredItem(
                     material,
                     Math.max(1, section.getInt("amount", 1)),
+                    Math.max(1, section.getInt("max-amount", section.getInt("amount", 1))),
+                    Math.max(0.01D, section.getDouble("weight", 1.0D)),
                     section.getString("name", "&fLoot"),
                     section.getStringList("lore"),
                     enchants

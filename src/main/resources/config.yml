@@ -489,25 +489,39 @@ features:
     descent-per-visual-tick: 1.15
     sway-radius: 0.75
     protection-radius: 4.0
+    # A light beam so the crate can be seen from anywhere on the map.
+    beacon-beam: true
+    # The crate stays locked this long after landing so teams must commit to the fight. 0 = open instantly.
+    unlock-seconds: 15
+    # How many different items a crate holds (drawn by weight; low weight = rare).
+    rolls:
+      min: 3
+      max: 5
     loot:
       anchor-cache:
         enabled: true
         material: RESPAWN_ANCHOR
-        amount: 2
+        amount: 1
+        max-amount: 3
+        weight: 3
         name: "<#D58BFF>Anchor Cache"
         lore:
           - "<#A3AEC2>Strong endgame utility."
       pearl-stack:
         enabled: true
         material: ENDER_PEARL
-        amount: 8
+        amount: 4
+        max-amount: 10
+        weight: 4
         name: "<#8B5CF6>Quickstep Pearls"
         lore:
           - "<#A3AEC2>Fast rotations and pressure."
       apples:
         enabled: true
         material: ENCHANTED_GOLDEN_APPLE
-        amount: 2
+        amount: 1
+        max-amount: 2
+        weight: 1.5
         name: "<#F5C451>God Apple"
         lore:
           - "<#A3AEC2>Rare sustain for huge fights."
@@ -515,9 +529,37 @@ features:
         enabled: true
         material: TOTEM_OF_UNDYING
         amount: 1
+        weight: 1
         name: "<#FBD34D>Last Chance"
         lore:
           - "<#A3AEC2>One shot at surviving the chaos."
+      golden-apples:
+        enabled: true
+        material: GOLDEN_APPLE
+        amount: 3
+        max-amount: 6
+        weight: 5
+        name: "<#FBD34D>Golden Rations"
+        lore:
+          - "<#A3AEC2>Reliable healing between fights."
+      wind-charges:
+        enabled: true
+        material: WIND_CHARGE
+        amount: 6
+        max-amount: 12
+        weight: 4
+        name: "<#67E8F9>Gale Charges"
+        lore:
+          - "<#A3AEC2>Launch yourself or knock rivals off the edge."
+      cobweb-stack:
+        enabled: true
+        material: COBWEB
+        amount: 4
+        max-amount: 8
+        weight: 3
+        name: "<#E2E8F0>Silk Traps"
+        lore:
+          - "<#A3AEC2>Slow a chase or lock a doorway."
 
 # Dead bodies (Minecraft 1.21.9+; ignored on older servers).
 # A Mannequin with the player's skin and armour is left where they died. It rests on the real floor, faces away from the

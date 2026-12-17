@@ -55,7 +55,7 @@ So even if someone does not know the event beforehand, they can think of it like
 
 ## Downloads
 
-- [GitHub release 2.8.1](https://github.com/TasfiqSami/EggHolder/releases/tag/v2.8.1) — includes `EggHolder.jar`.
+- [GitHub release 2.9.0](https://github.com/TasfiqSami/EggHolder/releases/tag/v2.9.0) — includes `EggHolder.jar`.
 - [Modrinth 2.2.3 jar](https://cdn.modrinth.com/data/jm0TqH0V/versions/MUrL8MbB/EggHolder.jar). The existing Modrinth project is still being reviewed, so its public listing may not appear in search yet.
 
 ### Server Software Compatibility
@@ -97,6 +97,15 @@ Important operator note:
 - startup preparation edits the configured world; with `clear-region-first: true`, blocks inside the schematic bounds are cleared before the map is pasted
 - set `prepare-on-startup: false` to defer preparation until the match starts, and set `clear-region-first: false` to overlay the schematic without clearing its bounds
 - admins can rebuild or inspect the managed map in-game with `/endwar world ...`
+
+## Version 2.9.0
+
+Supply drops, upgraded:
+- **Weighted loot:** each crate holds `rolls.min`–`rolls.max` different items drawn by `weight` (low weight = rare), with random stack sizes between `amount` and `max-amount`. Three new default items: golden apples, wind charges, cobwebs.
+- **Beacon beam:** a light beam marks the falling and landed crate, visible from across the map (`beacon-beam`).
+- **Impact:** lightning effect, explosion sound and a dust ring on landing.
+- **Unlock countdown:** the crate stays locked for `unlock-seconds` (default 15) after landing; the label counts down, opening shows the time left, and an "unlocked" broadcast with sound and particles marks the start of the fight. Set it to 0 for instant opening.
+- Existing servers: delete or update `features.supply-drops` in `config.yml`. Without the new keys the defaults above apply, but the old loot stays unweighted (weight 1).
 
 ## Version 2.8.1
 
